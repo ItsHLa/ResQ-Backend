@@ -51,7 +51,7 @@ class AlertManager:
                 },
                 "$setOnInsert" : {
                     "team_status" : cls.set_team_status("None"),
-                    "damaged_users" : [data["user_id"]],
+                    # "damaged_users" : [data["user_id"]],
                     "created at" : datetime.now()
                 }
             }

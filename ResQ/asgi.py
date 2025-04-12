@@ -17,7 +17,8 @@ from alerts.a_routing import a_routing
 application = ProtocolTypeRouter(
     {
         "http" : get_asgi_application(),
-        "websochet" : JWTAuthMiddleware(URLRouter(
+        "websocket" : JWTAuthMiddleware(
+            URLRouter(
                 a_routing
             )
                                         )
