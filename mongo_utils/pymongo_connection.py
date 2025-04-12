@@ -15,12 +15,12 @@ class MongoDBConnection:
     
     @classmethod
     def get_db(cls):
-        db = cls.get_client()[settings.MONGO_DB_NAME]
+        db = cls.get_client()[f"{settings.MONGO_DB_NAME}"]
         return db
 
     @classmethod
     def get_collection(cls, collection_name):
-        db = cls.get_client()[settings.MONGO_DB_NAME]
+        db = cls.get_client()[f"{settings.MONGO_DB_NAME}"]
         return db[collection_name]
 
     @classmethod
