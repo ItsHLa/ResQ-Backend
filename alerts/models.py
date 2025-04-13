@@ -14,8 +14,8 @@ class AlertManager:
     _TEAM_STATUS = [
         "Done",
         "Arrived",
-        "None",
-        "Need Support"
+        "Need Support",
+        "None"
     ]
     
     @classmethod
@@ -36,15 +36,17 @@ class AlertManager:
     
     @classmethod
     def create_or_update(cls, data):
+        severity = cls.set_severity(data["severity"])
         query = {'lat': data['lat'],
-                'lon': data['lon'],
-                'severity' :cls.set_severity(data["severity"])}
+                'lon': data['lon']}
+        
         update = {
                 "$inc" : {
                     "count" : 1
                 },
                 "$addToSet" :{
-                    "damaged_users" :data["user_id"] 
+                    "damaged_users" :data["user_id"] ,
+                    'severity' :severity
                     },
                 "$set" :{
                     "last_updated" : datetime.now()
@@ -61,7 +63,43 @@ class AlertManager:
         
     @classmethod
     def update_team_status(cls, alert, data):
+        data["team_status"] = cls.set_team_status(data["team_status"])
         return cls._collection.update_one(
             {"_id":alert},
-            {"$set" : data})
-    
+            {"$set" :data})
+        
+    @classmethod
+    def get_all_locations(cls):
+        pip = [
+        {
+        "$project": {
+            "_id" : 1,
+            "avg_danger": { "$avg": "$severity" },
+            "last_updated": 1,
+            "team_status": 1,
+            "lat" : 1,
+            "lon" : 1,
+            "count" : 1,
+            "damaged_users" :1
+        }
+    },
+            {"$sort":{
+                
+                "team_status" : -1,
+                "avg_danger":-1,
+                "count" : -1,
+                "last_updated": -1,
+                
+                }},
+            {"$project":{
+        "_id": 1,  
+        "lat": 1,
+        "lon": 1,
+        "avg_danger" : 1,
+        "team_status": 1,
+        "count" :1,
+        "damaged_users" :1
+        }
+            }
+            ]
+        return cls._collection.aggregate(pip)
