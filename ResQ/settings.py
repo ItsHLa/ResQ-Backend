@@ -27,7 +27,8 @@ SECRET_KEY = 'django-insecure--6j#i3=8h7g@wd%rq3mfkfs&e5edue-1#g55xrxr_q56p8i#&=
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.ngrok-free.app']
+
 
 
 # Application definition
@@ -174,3 +175,9 @@ CHANNEL_LAYERS = {
         },
     },
 }
+
+CELERY_BROKER_URL = 'redis://localhost:6379/0'   # هذا هو السيرفر الوسيط
+CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
