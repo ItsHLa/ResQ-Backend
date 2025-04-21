@@ -34,5 +34,13 @@ def reverse_geocode_task(data):
     return info
         
         
-
+@shared_task
+def get_locations():
+    query = AlertManager.get_all_locations()
+    locations = GetLocationSeriaizer(query, many=True).data
+    layer = get_channel_layer()    
+    async_to_sync(layer.group_send)("emergency_alerts",{
+        "type" : "send_locations_to_ws",
+        "locations" : locations})
+    return locations
     
