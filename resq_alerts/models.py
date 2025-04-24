@@ -10,12 +10,6 @@ class AlertManager:
     _collection.create_index([("coordinates", GEOSPHERE)])
     _collection.create_index([("team_status", -1),("total_damaged_users", -1), ("avg_danger", -1)])
 
-    _SEVERITY = [
-        "None",
-        "Low" ,
-        "Medium" ,
-        "High"  
-    ]
     _TEAM_STATUS = [
         "Area Handled",
         "On Site",
@@ -37,18 +31,9 @@ class AlertManager:
     @classmethod
     def get_danger_level(cls, danger):
         return cls._DANGER_LEVEL[danger]
-    
-    @classmethod
-    def set_severity(cls, severity):
-        return cls._SEVERITY.index(severity)
-    
     @classmethod
     def set_team_status(cls, status):
         return cls._TEAM_STATUS.index(status)
-    
-    @classmethod
-    def get_severity(cls, severity):
-        return cls._SEVERITY[severity]
     
     @classmethod
     def get_team_status(cls, status):
