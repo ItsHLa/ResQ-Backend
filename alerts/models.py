@@ -1,12 +1,15 @@
 from datetime import datetime
 from bson import ObjectId
 from django.db import models
-from pymongo import ReturnDocument
+from pymongo import GEOSPHERE, ReturnDocument
 from mongo_utils.pymongo_connection import MongoDBConnection
 # Create your models here.
 
 class AlertManager:
     _collection = MongoDBConnection.get_collection("alerts")
+    _collection.create_index([("coordinates", GEOSPHERE)])
+    _collection.create_index([("team_status", -1),("total_damaged_users", -1), ("avg_danger", -1)])
+
     _SEVERITY = [
         "None",
         "Low" ,
@@ -19,6 +22,21 @@ class AlertManager:
         "Assistance Required",
         "No Team on Site"
     ]
+    
+    _DANGER_LEVEL ={
+    "safe": 0,
+    "other": 1,
+    "injured": 2,
+    "medical_emergency": 3,
+    "missing_person": 3,
+    "collapsed_building": 4,
+    "trapped": 5,
+    "fire_aftershock": 5,
+    "need_rescue": 5 }
+    
+    @classmethod
+    def get_danger_level(cls, danger):
+        return cls._DANGER_LEVEL[danger]
     
     @classmethod
     def set_severity(cls, severity):
@@ -38,23 +56,28 @@ class AlertManager:
     
     @classmethod
     def create_or_update(cls, data):
-        print(data)
-        severity = cls.set_severity(data["severity"])
-        query = {'lat': data['lat'],
-                'lon': data['lon']}
+        danger_level = cls.get_danger_level(data["emergency_type"])
+        query = {'coordinates': [
+            float(data['lon']),
+            float(data['lat']),
+            ]}
         
         update = {
                 "$inc" : {
-                    "count" : 1
+                    "count" : 1,
+                    "danger_total": danger_level,
+                    'total_damaged_users' : 1
                 },
                 "$addToSet" :{
                     "damaged_users" :data["user_id"] ,
-                    'severity' :severity,
+                    "emergency_type" : data["emergency_type"]
                     },
                 "$set" :{
                     "last_updated" : datetime.now()
                 },
                 "$setOnInsert" : {
+                    "lat" : data["lat"],
+                    "lon" : data["lon"],
                     "team_status" : cls.set_team_status("No Team on Site"),
                     "location" : data["location"],
                     "created at" : datetime.now()
@@ -77,38 +100,49 @@ class AlertManager:
         {
         "$project": {
             "_id" : 1,
-            "avg_danger": { "$avg": "$severity" },
+            "avg_danger": { '$cond' : [
+                {'$gt' :["$count", 0]},
+                {'$divide' : [
+                    { '$toDouble': "$danger_total" },
+                    { '$toDouble': "$count" }]},0] },
             "last_updated": 1,
             "team_status": 1,
             "location" : 1,
-            "lat" : 1,
-            "lon" : 1,
+            "coordinates" : 1,
             "count" : 1,
             "damaged_users" :1,
-            "city" : 1,
-            "street" : 1
         }
     },
             {"$sort":{
-                
                 "team_status" : -1,
                 "avg_danger":-1,
                 "count" : -1,
                 "last_updated": -1,
-                
+                "total_damaged_users" : -1
                 }},
             {"$project":{
-        "_id": 1,  
-        "lat": 1,
-        "lon": 1,
+        "_id": 1,
+        "coordinates" : 1,
         "location" : 1, 
         "avg_danger" : 1,
         "team_status": 1,
         "count" :1,
         "damaged_users" :1,
-        "city" : 1,
-        "street" : 1
-        }
-            }
-            ]
+        "total_damaged_users" : 1
+        }}]
         return cls._collection.aggregate(pip)
+    
+    @classmethod
+    def get_data(cls, user): 
+        pip = [
+    {
+        "$geoNear": {
+            "near": user,  
+            "distanceField": "distance",
+            "spherical": True
+        }
+    },  
+    {"$project": {"_id": 0, "coordinates": 1, "distance": 1}},
+    {"$limit" : 5}]
+        return cls._collection.aggregate(pip);  
+        

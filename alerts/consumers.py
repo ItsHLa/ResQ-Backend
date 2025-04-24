@@ -19,7 +19,6 @@ class UserAlert(AsyncWebsocketConsumer):
         
         self.user = user.id
         
-        
         await self.channel_layer.group_add(
             "user_alerts",
             self.channel_name
@@ -50,8 +49,7 @@ class UserAlert(AsyncWebsocketConsumer):
                 }
             ))
             
-            
-            
+                     
 class EmergencyAlert(AsyncWebsocketConsumer):
     
     async def connect(self):
@@ -63,19 +61,17 @@ class EmergencyAlert(AsyncWebsocketConsumer):
         
         self.user = user.id
         
-        
         await  self.channel_layer.group_add(
             "emergency_alerts",
-            self.channel_name
-        )
+            self.channel_name)
+        
         await self.accept()
         
     async def disconnect(self, code):
         
         await  self.channel_layer.group_discard(
             "emergency_alerts",
-            self.channel_name
-        )
+            self.channel_name)
         
     async def alert_handler(self, event):
         await sync_to_async(get_locations.delay)()
