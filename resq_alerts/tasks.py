@@ -1,12 +1,11 @@
-import json
 import logging
 
 logger = logging.getLogger("celery")
 
 from celery import shared_task
 from django.core.cache import cache
-from alerts.models import AlertManager
-from alerts.serializers import LocationSeriaizer,GetLocationSeriaizer
+from resq_alerts.models import AlertManager
+from resq_alerts.serializers import LocationSeriaizer,GetLocationSeriaizer
 from utils.graph_hopper_helper import GraphHopperHelper
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync 

@@ -1,9 +1,7 @@
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer,WebsocketConsumer
-from asgiref.sync import async_to_sync,sync_to_async
-from celery.result import AsyncResult
-
-from alerts.tasks import get_locations, reverse_geocode_task
+from asgiref.sync import sync_to_async
+from resq_alerts.tasks import get_locations, reverse_geocode_task
 from utils.graph_hopper_helper import GraphHopperHelper
 
 from .models import AlertManager

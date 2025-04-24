@@ -2,7 +2,7 @@ from bson import ObjectId
 from django.shortcuts import render
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from alerts.models import AlertManager
+from resq_alerts.models import AlertManager
 from utils.status import Status
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer

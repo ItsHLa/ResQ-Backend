@@ -21,5 +21,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/auth/', include("authenticate.urls")),
     path('api/maps/', include("maps.urls")),
-    path('api/alerts/', include("alerts.urls")),
+    path('api/alerts/', include("resq_alerts.urls")),
 ]

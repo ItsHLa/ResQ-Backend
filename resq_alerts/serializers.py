@@ -1,4 +1,3 @@
-import threading
 from rest_framework import serializers
 from .models import AlertManager
 from mongo_utils.object_id_field import ObjectIdField

@@ -6,7 +6,7 @@ from mongo_utils.pymongo_connection import MongoDBConnection
 # Create your models here.
 
 class AlertManager:
-    _collection = MongoDBConnection.get_collection("alerts")
+    _collection = MongoDBConnection.get_collection("resq_alerts")
     _collection.create_index([("coordinates", GEOSPHERE)])
     _collection.create_index([("team_status", -1),("total_damaged_users", -1), ("avg_danger", -1)])
 
