@@ -1,21 +1,23 @@
 from datetime import datetime
-from bson import ObjectId
-from django.db import models
-from pymongo import GEOSPHERE, ReturnDocument
-from mongo_utils.pymongo_connection import MongoDBConnection
+
+from pymongo import GEOSPHERE
+from mongo_utils.pymongo_manager import PyMongoManager
 # Create your models here.
 
-class AlertManager:
-    _collection = MongoDBConnection.get_collection("resq_alerts")
-    _collection.create_index([("coordinates", GEOSPHERE)])
-    _collection.create_index([("team_status", -1),("total_damaged_users", -1), ("avg_danger", -1)])
 
-    _TEAM_STATUS = [
-        "Area Handled",
-        "On Site",
-        "Assistance Required",
-        "No Team on Site"
-    ]
+class AlertManager:
+    
+    def __init__(self, *args, **kwargs):
+        self.resq_alerts = PyMongoManager(name= "resq_alerts")
+        self.resq_alerts.create_indexs([("coordinates", GEOSPHERE), ("team_status", -1), ("total_damaged_users", -1), ("avg_danger", -1)  ])
+    
+
+    _TEAM_STATUS = {
+        "Area Handled" :0,
+        "On Site" : 1,
+        "Assistance Required":2,
+        "No Team on Site" :3
+    }
     
     _DANGER_LEVEL ={
     "safe": 0,
@@ -27,25 +29,13 @@ class AlertManager:
     "trapped": 5,
     "fire_aftershock": 5,
     "need_rescue": 5 }
-    
-    @classmethod
-    def get_danger_level(cls, danger):
-        return cls._DANGER_LEVEL[danger]
-    @classmethod
-    def set_team_status(cls, status):
-        return cls._TEAM_STATUS.index(status)
-    
-    @classmethod
-    def get_team_status(cls, status):
-        return cls._TEAM_STATUS[status]
-    
-    @classmethod
-    def create_or_update(cls, data):
-        danger_level = cls.get_danger_level(data["emergency_type"])
-        query = {'coordinates': [
-            float(data['lon']),
-            float(data['lat']),
-            ]}
+
+
+    def create_or_update(self, data):
+        danger_level = self._DANGER_LEVEL[data["emergency_type"]]
+        query = {
+            'coordinates': [float(data['lon']),float(data['lat'])]
+            }
         
         update = {
                 "$inc" : {
@@ -63,26 +53,25 @@ class AlertManager:
                 "$setOnInsert" : {
                     "lat" : data["lat"],
                     "lon" : data["lon"],
-                    "team_status" : cls.set_team_status("No Team on Site"),
+                    "team_status" : self._TEAM_STATUS["No Team on Site"],
                     "location" : data["location"],
                     "created at" : datetime.now()
                 }
             }
-        return cls._collection.find_one_and_update(
-            query,update,upsert=True,return_document=ReturnDocument.AFTER
+        return self.resq_alerts.update(
+            filter=query,
+            data=update,
+            upsert=True
         )
         
-    @classmethod
-    def update_team_status(cls, alert, data):
-        data["team_status"] = cls.set_team_status(data["team_status"])
-        return cls._collection.update_one(
-            {"_id":alert},
-            {"$set" :data})
+    def update_team_status(self, alert, data):
+        data["team_status"] = TeamStatusManager.get_team_status(data["team_status"])
+        return self.resq_alerts.update(
+           filter= {"_id":alert},
+           data= {"$set" :data})
         
-    @classmethod
-    def get_all_locations(cls):
-        pip = [
-        {
+    def get_all_locations(self):
+        pip = [{
         "$project": {
             "_id" : 1,
             "avg_danger": { '$cond' : [
@@ -115,12 +104,11 @@ class AlertManager:
         "damaged_users" :1,
         "total_damaged_users" : 1
         }}]
-        return cls._collection.aggregate(pip)
+        return self.resq_alerts.collection.aggregate(pip)
     
-    @classmethod
-    def get_data(cls, user): 
-        pip = [
-    {
+    
+    def get_data(self, user): 
+        pip = [{
         "$geoNear": {
             "near": user,  
             "distanceField": "distance",
@@ -129,5 +117,21 @@ class AlertManager:
     },  
     {"$project": {"_id": 0, "coordinates": 1, "distance": 1}},
     {"$limit" : 5}]
-        return cls._collection.aggregate(pip);  
-        
+        return self.resq_alerts.collection.aggregate(pip);  
+
+
+class TeamStatusManager : 
+    _TEAM_STATUS = [
+        "Area Handled" ,
+        "On Site",
+        "Assistance Required",
+        "No Team on Site" 
+    ]
+    
+    @classmethod
+    def set_team_status(cls, status):
+        return cls._TEAM_STATUS.index(status)
+    
+    @classmethod
+    def get_team_status(cls, status):
+        return cls._TEAM_STATUS[status]

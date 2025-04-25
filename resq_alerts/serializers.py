@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import AlertManager
+from .models import AlertManager, TeamStatusManager
 from mongo_utils.object_id_field import ObjectIdField
 
 class LocationSeriaizer(serializers.Serializer):
@@ -11,8 +11,7 @@ class LocationSeriaizer(serializers.Serializer):
     location = serializers.DictField(required=False)
     
     def create(self, validated_data):
-        alert = AlertManager.create_or_update(validated_data)
-        return alert
+        return AlertManager().create_or_update(validated_data)
 
 class GetLocationSeriaizer(serializers.Serializer):
     id = ObjectIdField(source="_id",required = False)
@@ -33,7 +32,7 @@ class GetLocationSeriaizer(serializers.Serializer):
         return categories.get(rounded,"UnKnown")
     
     def get_team_status(self,obj):
-        return AlertManager.get_team_status(obj["team_status"])
+        return TeamStatusManager.get_team_status(obj["team_status"])
     
     def get_total_damaged_users(self,obj):
         return len(obj["damaged_users"])
