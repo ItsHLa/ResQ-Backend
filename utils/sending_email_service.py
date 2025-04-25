@@ -9,7 +9,7 @@ from django.conf import settings
 
 from authenticate.models import User
 from authenticate.utils.OTP import OTP
-# from twilio.rest import Client
+
 
 class OTPService(ABC):
     

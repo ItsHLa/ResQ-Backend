@@ -20,8 +20,7 @@ application = ProtocolTypeRouter(
         "websocket" : JWTAuthMiddleware(
             URLRouter(
                 a_routing
-            )
-                                        )
+            ))
     }
 )
 
