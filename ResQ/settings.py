@@ -180,6 +180,13 @@ CELERY_TASK_SERIALIZER = 'json'
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 
 
+
+DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+
+
 # CRED = credentials.Certificate({
 #     "type": "service_account",
 #     "project_id": os.getenv("FIREBASE_PROJECT_ID"),
@@ -192,3 +199,6 @@ CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 #     "auth_provider_x509_cert_url": os.getenv("FIREBASE_AUTH_PROVIDER_X509_CERT_URL"),
 #     "client_x509_cert_url": os.getenv("FIREBASE_CLIENT_X509_CERT_URL"),
 # })
+
+
+

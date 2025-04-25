@@ -1,7 +1,13 @@
-from django.db import models
-
+from django.conf import settings
+from django.dispatch import receiver
+from django.db.models.signals import post_save
+from authenticate.models import User
 from mongo_utils.pymongo_manager import PyMongoManager
 
-# Create your models here.
-
 profiles = PyMongoManager("profiles")
+
+@receiver(post_save, sender=User)
+def create_profile(sender, created, instance, **kwargs):
+    if created :
+        file_url = f"{settings.MEDIA_URL}profile/default_profile.jpg"
+        profiles.create({"user_id":instance.id , "photo":file_url})
