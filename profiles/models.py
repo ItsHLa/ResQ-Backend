@@ -4,10 +4,16 @@ from django.db.models.signals import post_save
 from authenticate.models import User
 from mongo_utils.pymongo_manager import PyMongoManager
 
-profiles = PyMongoManager("profiles")
+    
+profiles = PyMongoManager(
+    collection_name="profiles",
+    enable_encryption=True)
 
 @receiver(post_save, sender=User)
 def create_profile(sender, created, instance, **kwargs):
     if created :
         file_url = f"{settings.MEDIA_URL}profile/default_profile.jpg"
-        profiles.create({"user_id":instance.id , "photo":file_url})
+        data = {
+            "user_id":instance.id,
+            "profile_pictures":[file_url]}
+        profiles.create(data)
