@@ -1,43 +1,44 @@
-from datetime import datetime
+
+#     'starttime': "2023-01-01",  
+# 'endtime': "2023-12-31"
 import requests
+from datetime import date, timedelta
 
-class USGSHelper:
-    _BASE_URL = 'https://earthquake.usgs.gov/fdsnws/event/1/query'
-    _LATITUDE = '34.8021'
-    _LONGITUDE = '38.9968'
+class SyriaEarthquakeFetcher:
+    BASE_URL = "https://earthquake.usgs.gov/fdsnws/event/1/query"
     
-    @classmethod
-    def check_earthquakes(cls):
+    BOUNDS = {
+        "minlatitude": 32.0,
+        "maxlatitude": 37.5,
+        "minlongitude": 35.5,
+        "maxlongitude": 42.0,
+    }
+
+    def __init__(self, days_back=7, min_magnitude=None):
+        self.start_date = date.today() - timedelta(days=days_back)
+        self.end_date = date.today()
+        self.min_magnitude = min_magnitude
+
+    def get_params(self):
         params = {
-        'format': 'geojson',
-        'latitude': cls._LATITUDE,
-        'longitude': cls._LONGITUDE,
-        'maxradiuskm': "1000", 
-        'minmagnitude': "4.0" 
-    }
-        response = requests.get(cls._BASE_URL, params=params)
-        data = response.json()
-        return data["place"]
-    
-LATITUDE = '34.8021'
-LONGITUDE = '38.9968'
+            "format": "geojson",
+            'starttime': "2023-01-01",
+            'endtime': "2023-12-31",
+            # "starttime": self.start_date.isoformat(),
+            # "endtime": self.end_date.isoformat(),
+            **self.BOUNDS,
+        }
+        if self.min_magnitude:
+            params["minmagnitude"] = self.min_magnitude
+        return params
+
+    def fetch(self):
+        try:
+            response = requests.get(self.BASE_URL, params=self.get_params())
+            response.raise_for_status()
+            return response.json().get("features", [])
+        except requests.RequestException as e:
+            print(f"Error fetching earthquakes: {e}")
+            return []
 
 
-
-base_url = 'https://earthquake.usgs.gov/fdsnws/event/1/query'
-params = {
-        'format': 'geojson',
-        'latitude': LATITUDE,
-        'longitude': LONGITUDE,
-        'maxradiuskm': "1000",  # Adjust the radius as needed
-        'minmagnitude': "4.0" , # Adjust the magnitude threshold as needed
-        'starttime': "2023-01-01",  # Try a broader time range
-    'endtime': "2023-12-31"
-    }
-
-
-response = requests.get(base_url, params=params)
-# print(response.status_code)
-# print(f"{response.text}")
-data = response.json()
-print(USGSHelper.check_earthquakes())
