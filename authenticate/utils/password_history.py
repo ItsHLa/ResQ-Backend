@@ -4,6 +4,7 @@ from django.dispatch import receiver
 from django.contrib.auth.hashers import check_password
 from django.db import models
 from abc import ABC
+from password_validator import PasswordValidator
 import logging
 
 from authenticate.models import User
@@ -25,18 +26,27 @@ class PasswordManager(ABC):
         return timezone.now() > password.lock
     
     @classmethod
-    def check_password_history(cls,user, new_password):
+    def is_password_in_history(cls,user, new_password):
         passwords = PasswordHistory.objects.filter(user=user)
         for password in passwords :
             if check_password(new_password,password.password_hashed):
-                return False
-        return True
+                return True
+        return False
     
     @classmethod
-    def change_password(cls, user, new):
-        user.set_password(new)
-        user.save()
-        return True
+    def validate_new_password(self, value):
+        schema = PasswordValidator()
+        schema \
+        .min(8) \
+        .has().uppercase() \
+        .has().lowercase() \
+        .has().digits() \
+        .has().no().spaces() \
+        .has().symbols()
+        print("inside", schema.validate(value))
+        return schema.validate(value)
+    
+    
 
 @receiver(post_save, sender=User)
 def save_password_history(sender, instance, created, **kwargs):

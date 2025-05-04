@@ -7,13 +7,21 @@ from authenticate.utils.OTP import OTP
 from authenticate.utils.tokens import JWTTokens
 from utils.sending_email_service import OTPService
 from utils.status import Status
-from django.utils import timezone
+
+
+
+from django.conf import settings
 
 
 import logging
 logging.basicConfig(level=logging.DEBUG)
 
 # signup via gmail 
+
+
+
+
+
 
 # done
 class GenerateOTPView(APIView):
@@ -22,14 +30,14 @@ class GenerateOTPView(APIView):
         email = request.data
         serializer = GenerateOTPSerializer(data = email)
         if serializer.is_valid():
-                otp = OTP.objects.create(
-                email = serializer.validated_data["email"],
-                expiry= timezone.now()+timezone.timedelta(minutes=7))
-                OTPService.sendOTPByEmail(
+            print(serializer.validated_data)
+            otp = serializer.save()
+            print(serializer.validated_data)
+            OTPService.sendOTPByEmail(
                     email = serializer.validated_data["email"],
                     code= otp.code
                     )
-                return Response({"message": "OTP sent successfully"}, status=Status.OK)
+            return Response({"message": "OTP sent successfully"}, status=Status.OK)
         return Response(serializer.errors , status=Status.BAD_REQUEST)
 
 # done
@@ -38,17 +46,16 @@ class SignUpView(APIView):
     def post(self, request, *args, **kwargs):
         data = request.data
         serializer = SignUpSerializer(data=data)
-        
-        # validate data 
         if serializer.is_valid():
-            # get the latest OTP
-            otp = OTP.objects.filter(email=serializer.validated_data['email']).order_by("-created").first()
-            # check if code is expired
-            serializer.check_otp(otp,serializer.validated_data["otp"])
-            user = serializer.save()
-            otp.delete()
-            tokens = JWTTokens.genarate_tokens(user)
-            return Response({
+            if serializer.validate_user_password(
+                password=serializer.validated_data["password"]):
+                otp = serializer.validated_data.pop('otp')
+                if serializer.verify_otp(
+                    email=serializer.validated_data["email"],
+                    code=otp):
+                    user = serializer.save()
+                    tokens = JWTTokens.genarate_tokens(user)
+                    return Response({
                         "msg" : f" Hello {user.username} ",
                         'refresh':tokens["refresh"],
                         "access":tokens["access"]}, status=Status.OK)
@@ -61,8 +68,8 @@ class LoginView(APIView):
         data = request.data
         serializer = LoginSerializer(data=data)
         if serializer.is_valid():
-            method = serializer.loginMethod(serializer.validated_data['method'])
-            user = serializer.getUserByMethod(method, serializer.validated_data['method'])
+            
+            user = serializer.email_exists(serializer.validated_data['email'])
             if serializer.password_isvalid(user,serializer.validated_data['password']):
                 tokens = JWTTokens.genarate_tokens(user)
                 return Response({
@@ -97,7 +104,8 @@ class ChangePasswordView(APIView):
         data = request.data
         serializer = ChangePasswordSerializer(data=data)
         if serializer.is_valid():
-            if serializer.change_password(user,serializer.validated_data):
-                return Response({"msg" : "Your password has been changed "},status=Status.OK)
-            return Response({"msg" : "Sorry something went wrong , please try again"},status=Status.BAD_REQUEST)
+            if serializer.validate_password(user=user,validated_data= serializer.validated_data):
+                if serializer.save(user=user,new_password= serializer.validated_data["new_password"]):
+                    return Response({"msg" : "Your password has been changed "},status=Status.OK)
+                return Response({"msg" : "Sorry something went wrong , please try again"},status=Status.BAD_REQUEST)
         return Response(serializer.errors,status=Status.BAD_REQUEST)

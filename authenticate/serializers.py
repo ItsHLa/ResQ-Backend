@@ -1,16 +1,30 @@
-import re
+from django.utils import timezone
 from rest_framework import serializers
-from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext_lazy as _
 from authenticate.models import User
+from authenticate.utils.OTP import OTP
 from authenticate.utils.password_history import PasswordManager
 from authenticate.utils.role import Role
+from utils.encryption_helper import EncryptorHelper
 
-class UserSerializer(serializers.ModelSerializer):
-    
+
+class UserInfoSerializer(serializers.ModelSerializer):
     class Meta :
         model = User
-        fields = ("username" , "email", "phone_number")
-    
+        fields = ( "first_name", "last_name", "username", "email", "phone_number")
+        extra_kwargs = {
+            "first_name" : {"required" : False},
+            "last_name" : {"required" : False},
+            "username" : {"required" : False},
+            "email" : {"required" : False},
+            "phone_number" : {"required" : False},
+        }
+        
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data = EncryptorHelper().decrypt_data(data)  
+        return data
+        
     def update(self, instance, validated_data):
         return User.objects.update_user(instance,validated_data)
 
@@ -20,88 +34,100 @@ class SignUpSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = User
-        fields = ("username", "email", "phone_number", "password" , "otp")
+        fields = ("first_name","last_name","username", "email", "phone_number", "password" , "otp")
     
-    def check_otp (self, otp, code):
+    def validate_user_password(self, password : str):
+        
+        if not PasswordManager.validate_new_password(password):
+            raise serializers.ValidationError({
+                'error': "Your password must include: at least 8 characters with a mix of uppercase and lowercase letters, numbers, and special symbols"})
+        return True
+        
+    def verify_otp (self, email, code):
+        otp = OTP.objects.get_otp(email)
         if otp.is_expired():
             otp.delete()
-            raise serializers.ValidationError({'msg' : "Your otp is expired"})
-            # check if code is correct
+            raise serializers.ValidationError({'error' : "Your otp is expired"})
         if not otp.is_correct(code):
-            otp.delete()
-            raise serializers.ValidationError({'msg' : "Your otp is incorrect"})
-
-    
+            raise serializers.ValidationError({'error' : "Your otp is incorrect"})
+        # otp.delete()
+        return True
+ 
     def create(self, validated_data):
         # create user
-        user = User.objects.create(
-            username = validated_data['username'],
-            email = validated_data['email'],
-            phone_number = validated_data['phone_number'],
-            password = validated_data['password'],
-        )
+        user = User.objects.create_user(validated_data)
         Role.set_role(user, 'user')
         return user
     
 class LoginSerializer(serializers.Serializer):
-    method = serializers.CharField(max_length = 50)
-    password = serializers.CharField(max_length = 10)
+    email = serializers.EmailField()
+    password = serializers.CharField()
     
-    def password_isvalid(self, user, password):
+    def password_isvalid(self, user : User, password):
+        if not PasswordManager.validate_new_password(password):
+            raise serializers.ValidationError({'error': "Your password must include: at least 8 characters with a mix of uppercase and lowercase letters, numbers, and special symbols"})
         if not user.check_password(password):
-            raise serializers.ValidationError({'msg' : 'password dose not match.'})
+            raise serializers.ValidationError({'error' : 'password dose not match.'})
         return True
- 
     
-    def loginMethod(self,login_method):
-        
-        phone_pattern = re.compile(r"^\+?(\d{1,3})?[-.\s]?(\(?\d{1,4}\)?)?[-.\s]?\d{1,4}[-.\s]?\d{1,4}[-.\s]?\d{1,9}$")
-        email_pattern = re.compile(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b')
-
-        if phone_pattern.search(login_method):
-            return 'phone_number'
-        elif email_pattern.search(login_method):
-            return 'email'
-        else: return 'Invalid'
-        
-    def getUserByMethod(self, method, login_method):
-        field_map = {
-            'phone_number': 'phone_number',
-            'email': 'email',
-        }
-
-        # Check if method is valid
-        if method not in field_map:
-            raise serializers.ValidationError({ "msg" : 'You can only register by email or phone number.'})
-
-        # Fetch user based on the specified field
-        lookup_field = field_map[method]
-        try:
-            user = User.objects.get(**{lookup_field: login_method})
-        except User.DoesNotExist:
-            raise serializers.ValidationError({"msg" : f"User with this {method} does not exist."})
-
+    def email_exists(self, email):
+        """Check if the email is already registered."""
+        email = EncryptorHelper().encrypt_data(email)
+        user = User.objects.filter(email=email).first()
         return user
                   
 class LogOutSerializer(serializers.Serializer):
     refresh = serializers.CharField()
     
 class ChangePasswordSerializer(serializers.Serializer):
-    current = serializers.CharField()
-    new = serializers.CharField()
-    
-    def change_password(self, user, validated_data):
+    current_password = serializers.CharField(write_only=True,required=True)
+    new_password = serializers.CharField(write_only=True,required=True)
+
+    def validate_password(self, user, validated_data):
+        """Main validation logic"""
+        new_password = validated_data['new_password']
         
-        if  PasswordManager.check_lock(user):
-            raise serializers.ValidationError({'msg' : 'Can not changr password until 30 days.'})
-        if not user.check_password(validated_data["current"]):
-            raise serializers.ValidationError({'msg' : 'current password dose not match.'})
-        if not PasswordManager.check_password_history(user,validated_data['new']):
-            raise serializers.ValidationError({'msg' : 'Can not use your past 5 passwords.'})
-        
+        # 1. Check password complexity
+        if not PasswordManager.validate_new_password(new_password):
+            raise serializers.ValidationError({
+                'new_password': "Your password must include: at least 8 characters with a mix of uppercase and lowercase letters, numbers, and special symbols"})
             
-        return PasswordManager.change_password(user=user , new=validated_data['new'])
+        # 2. Verify current password
+        if not user.check_password(validated_data['current_password']):
+            raise serializers.ValidationError({
+                'error': 'The current password is incorrect'
+            })
+            
+        # 3. Check password change frequency
+        if PasswordManager.check_lock(user):
+            raise serializers.ValidationError({
+                'error': 'Password cannot be changed more than once every 30 days'
+            })
+            
+        # 4. Check password history
+        if PasswordManager.is_password_in_history(user, new_password):
+            raise serializers.ValidationError({
+                'error': 'Cannot reuse any of your last 5 passwords'
+            })
+            
+        return True
+
+    def save(self, user, new_password):
+        """Update password after validation"""
+        try:
+            value = User.objects.change_password(user, new_password)
+            return value 
+        except Exception as e:
+            # logger.error(f"Password change failed for {user}: {str(e)}")
+            return False
 
 class GenerateOTPSerializer(serializers.Serializer):
     email = serializers.CharField(max_length = 50)
     
+    def create(self, validated_data):
+        validated_data = EncryptorHelper().encrypt_data(validated_data)
+        return OTP.objects.create(
+                email = validated_data["email"],
+                expiry= timezone.now()+timezone.timedelta(minutes=7))
+        
+        

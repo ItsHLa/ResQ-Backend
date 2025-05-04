@@ -5,13 +5,21 @@ from django.dispatch import receiver
 import random
 from django.db import models
 
+from utils.encryption_helper import EncryptorHelper
+
 # from utils.sending_email_service import OTPService
 
 User = settings.AUTH_USER_MODEL
 
+class OTPManager(models.Manager):
+    
+        def get_otp(self, email):
+            email = EncryptorHelper().encrypt_data(email)
+            return OTP.objects.filter(email=email).order_by("-created").first()
+    
+
 class OTP(models.Model):
     email = models.EmailField()
-    user = models.ForeignKey(User, related_name='otp', on_delete=models.CASCADE , null=True)
     code = models.CharField(max_length=6 , default=random.randint(100000, 999999))
     created = models.DateTimeField(auto_now_add=True)
     expiry = models.DateTimeField(null=True)
@@ -21,4 +29,7 @@ class OTP(models.Model):
     
     def is_correct(self , code):
         return code == self.code
- 
+    
+    objects = OTPManager()
+    
+
