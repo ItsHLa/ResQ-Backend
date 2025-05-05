@@ -3,8 +3,11 @@ from . import views
 
 urlpatterns = [
     path("", views.ProfileDetailsView.as_view(), name="profile"),
-    path("delete/", views.ProfileDetailsView.as_view(), name="delete_profile"),
+    path("delete/", views.ProfileDetailsView.as_view(), name="delete"),
+    path("deactivate/", views.DeactivateAccountView.as_view(), name="deactivate"),
     path("update/photo/", views.ProfilePhotoView.as_view(), name="update_photo"),
+    path("get/photos/", views.ProfilePhotoView.as_view(), name="get_photo"),
+    path("get/emergency/info/", views.EmergencyInfoView.as_view(), name="get_energency_info"),
     path("update/user/info/", views.UserInfoView.as_view(), name="update_user_info"),
     path("update/personal/info/", views.ProfileDetailsView.as_view(), name="update_personal_info"),
 ]
