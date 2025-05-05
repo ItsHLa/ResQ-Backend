@@ -30,9 +30,7 @@ class GenerateOTPView(APIView):
         email = request.data
         serializer = GenerateOTPSerializer(data = email)
         if serializer.is_valid():
-            print(serializer.validated_data)
             otp = serializer.save()
-            print(serializer.validated_data)
             OTPService.sendOTPByEmail(
                     email = serializer.validated_data["email"],
                     code= otp.code
@@ -43,10 +41,11 @@ class GenerateOTPView(APIView):
 # done
 class SignUpView(APIView):
     
-    def post(self, request, *args, **kwargs):
+    def post(self, request, role, *args, **kwargs):
         data = request.data
         serializer = SignUpSerializer(data=data)
         if serializer.is_valid():
+            serializer.validated_data['role'] = role
             if serializer.validate_user_password(
                 password=serializer.validated_data["password"]):
                 otp = serializer.validated_data.pop('otp')

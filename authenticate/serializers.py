@@ -54,9 +54,10 @@ class SignUpSerializer(serializers.ModelSerializer):
         return True
  
     def create(self, validated_data):
+        role = validated_data.pop('role')
         # create user
         user = User.objects.create_user(validated_data)
-        Role.set_role(user, 'user')
+        Role.set_role(user, role)
         return user
     
 class LoginSerializer(serializers.Serializer):

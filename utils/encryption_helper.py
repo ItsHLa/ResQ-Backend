@@ -58,7 +58,7 @@ class EncryptorHelper:
             elif isinstance(data, (int, float, bool)):
                 return data
             else:
-                return str(data)
+                return data
             
 class EncryptionError(Exception):
     """Custom exception for encryption failures"""

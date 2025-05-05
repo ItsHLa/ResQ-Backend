@@ -89,7 +89,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     first_name = models.CharField(null=True, blank=True, max_length=255)
     last_name = models.CharField(null=True, blank=True, max_length=255)
     email = models.CharField(unique=True, blank=False, max_length=255)
-    phone_number = models.CharField(null=True, blank=True, max_length=255)
+    phone_number = models.CharField(unique=True,null=True, blank=True, max_length=255)
     
     # Non-encrypted fields
     username = models.CharField(
@@ -117,6 +117,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         verbose_name_plural = "Users"
         indexes = [
             models.Index(fields=['email'], name='email_idx'),
+            models.Index(fields=['phone_number'], name='phone_number'),
         ]
     
     def has_perm(self, perm, obj=None):

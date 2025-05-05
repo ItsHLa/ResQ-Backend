@@ -22,7 +22,7 @@ class PyMongoManager:
             data = self.encryptor.encrypt_data(data)
         return self.collection.insert_one(data)
 
-    def update(self, filter,  updated_data, upsert=False):
+    def update(self, filter,  updated_data, upsert=True):
         if self.encryption:
                 filter = self.encryptor.encrypt_data(filter)
                 updated_data= self.encryptor.encrypt_data(updated_data)
@@ -76,8 +76,7 @@ class PyMongoManager:
 
     def aggregate(self, pip):
         result= self.collection.aggregate(pip)
+        if self.encryption:
+            result = self.encryptor.decrypt_data(result)
         return result
-        # if self.encryption:
-        #     result = self.encryptor.decrypt_data(result)
-        # return result
     
