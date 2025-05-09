@@ -5,8 +5,9 @@ from authenticate.serializers import UserInfoSerializer
 from mongo_utils.object_id_field import ObjectIdField
 from django.core.files.storage import default_storage
 from .models import  profiles
+from utils.encryption_serializer import BaseEncryptedSerializer
 
-class ProfileSerializer(serializers.Serializer):
+class ProfileSerializer(BaseEncryptedSerializer):
     id = ObjectIdField(source="_id", required=False)
     user = serializers.SerializerMethodField(required=False)
     profile_pictures = serializers.ListField(required=False)
@@ -15,20 +16,16 @@ class ProfileSerializer(serializers.Serializer):
     chronic_medications = serializers.ListField(required=False)
     skills = serializers.ListField(required=False,child = serializers.DictField())
     national_id = serializers.CharField(required = False)
-    
-    def validate(self, data):
-        if {} :
-            raise serializers.ValidationError("You must upload at least one file.")
-        return data
-    
-    def update(self, instance, validated_data, **kwarg):
-        # id = validated_data.pop("_id")
-        profiles.update(
-            filter = {"_id": instance["_id"]},
-            updated_data = {"$set": validated_data}
-        )
-        instance.update(validated_data)
-        return instance
+        
+    def update_profile(self, user, validated_data, **kwarg):
+        profile = profiles.update(
+            filter = {"user_id": user},
+            updated_data = {"$set": validated_data})
+        
+        if not profile :
+            raise serializers.ValidationError({"error": "Profile not found"})
+        
+        return profile
     
     def get_user(self, obj):
         try:
@@ -41,14 +38,15 @@ class ProfilePhotoSerializer(serializers.Serializer):
     profile_pictures = serializers.ListField(read_only=True)
     photo = serializers.ImageField(write_only = True)
     
-    def update(self, instance, validated_data, **kwarg):
-        file_path = default_storage.save(f"profile/user_{instance["user_id"]}.jpg", validated_data['photo'])
+    def update_photo(self, user, validated_data, **kwarg):
+        file_path = default_storage.save(f"profile/user_{user}.jpg", validated_data['photo'])
         file_url = f"{settings.MEDIA_URL}{file_path}"
-        profiles.update(
-            filter = {"user_id" : instance["user_id"]},
+        profile = profiles.update(
+            filter = {"user_id" : user},
             updated_data={"$push" : {"profile_pictures" : file_url}})
-        instance.update(validated_data)
-        return instance
+        if not profile :
+            raise serializers.ValidationError({"error": "Profile not found"})
+        return profile
         
 class EmergencyInfoSerializer(serializers.Serializer):
     skills = serializers.ListField(child = serializers.DictField())
