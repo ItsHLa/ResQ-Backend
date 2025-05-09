@@ -1,125 +1,121 @@
 from datetime import datetime
-
+from enum import Enum
+from venv import logger
 from pymongo import GEOSPHERE
+from shapely import Point
 from mongo_utils.pymongo_manager import PyMongoManager
-# Create your models here.
+from utils.encryption_helper import EncryptorHelper
+from typing import List, Tuple
 
+resq_alerts = PyMongoManager(collection_name="resq_alerts")
+resq_alerts.create_indexes([
+    ("coordinates", "2dsphere"),
+    ("team_status", -1),
+    ("avg_danger", -1),
+    ("tags", 1),  
+    ("last_updated", -1)  
+])
+
+class TeamStatus(Enum):
+    AREA_HANDLED = 0
+    ON_SITE = 1
+    ASSISTANCE_REQUIRED = 2
+    NO_TEAM_ON_SITE = 3
+    def __init__(self, code: int):
+        self.code = code  
+
+class DangerLevel(Enum):
+    """Represents danger levels and their assigned response teams."""
+    SAFE = (0, ["Communication Team"])
+    INJURED = (1, ["Medical Team"])
+    MEDICAL_EMERGENCY = (2, ["Medical Team"])
+    MISSING_PERSON = (2, ["Community Outreach"])  # Same priority as MEDICAL_EMERGENCY
+    COLLAPSED_BUILDING = (3, ["First Responders", "Engineering Team"])
+    TRAPPED = (4, ["First Responders"])
+    FIRE_AFTERSHOCK = (4, ["Engineering Team", "First Responders"])  # Same priority as TRAPPED
+    NEED_RESCUE = (4, ["First Responders"])
+
+    def __init__(self, code: int, teams: List[str]):
+        self.code = code  
+        self.teams = teams  
 
 class AlertManager:
     
-    def __init__(self, *args, **kwargs):
-        self.resq_alerts = PyMongoManager(name= "resq_alerts")
-        self.resq_alerts.create_indexs([("coordinates", GEOSPHERE), ("team_status", -1), ("total_damaged_users", -1), ("avg_danger", -1)  ])
-    
-
-    _TEAM_STATUS = {
-        "Area Handled" :0,
-        "On Site" : 1,
-        "Assistance Required":2,
-        "No Team on Site" :3
-    }
-    
-    _DANGER_LEVEL ={
-    "safe": 0,
-    "other": 1,
-    "injured": 2,
-    "medical_emergency": 3,
-    "missing_person": 3,
-    "collapsed_building": 4,
-    "trapped": 5,
-    "fire_aftershock": 5,
-    "need_rescue": 5 }
-
-
-    def create_or_update(self, data):
-        danger_level = self._DANGER_LEVEL[data["emergency_type"]]
-        query = {
-            'coordinates': [float(data['lon']),float(data['lat'])]
-            }
-        
+    @classmethod
+    def create_alert(cls, data):
         update = {
                 "$inc" : {
                     "count" : 1,
-                    "danger_total": danger_level,
-                    'total_damaged_users' : 1
+                    "danger_total": data["danger_level"]
                 },
-                "$addToSet" :{
-                    "damaged_users" :data["user_id"] ,
-                    "emergency_type" : data["emergency_type"]
-                    },
+                "$addToSet" :{"tags" :{ "$each": data["tags"] }},
+                "$push": {  
+                    "info": {  
+                        "damaged_users": data["user_id"],
+                        "emergency_type": data["emergency_type"],
+                        "timestamp": datetime.now()  
+                        }},
                 "$set" :{
                     "last_updated" : datetime.now()
                 },
                 "$setOnInsert" : {
-                    "lat" : data["lat"],
-                    "lon" : data["lon"],
-                    "team_status" : self._TEAM_STATUS["No Team on Site"],
+                    "status" : TeamStatus.NO_TEAM_ON_SITE.code,
                     "location" : data["location"],
-                    "created at" : datetime.now()
+                    "created_at" : datetime.now()
                 }
             }
-        return self.resq_alerts.update(
-            filter=query,
-            data=update,
-            upsert=True
-        )
+        return resq_alerts.update(
+            filter = {'coordinates': [float(data['lat']),float(data['lon'])]},
+            updated_data = update,
+            upsert=True)
         
-    def update_team_status(self, alert, data):
-        data["team_status"] = TeamStatusManager.get_team_status(data["team_status"])
-        return self.resq_alerts.update(
-           filter= {"_id":alert},
-           data= {"$set" :data})
-        
-    def get_all_locations(self):
-        pip = [{
-        "$project": {
-            "_id" : 1,
-            "avg_danger": { '$cond' : [
-                {'$gt' :["$count", 0]},
-                {'$divide' : [
-                    { '$toDouble': "$danger_total" },
-                    { '$toDouble': "$count" }]},0] },
-            "last_updated": 1,
-            "team_status": 1,
-            "location" : 1,
-            "coordinates" : 1,
-            "count" : 1,
-            "damaged_users" :1,
-        }
-    },
-            {"$sort":{
-                "team_status" : -1,
-                "avg_danger":-1,
-                "count" : -1,
-                "last_updated": -1,
-                "total_damaged_users" : -1
-                }},
-            {"$project":{
-        "_id": 1,
-        "coordinates" : 1,
-        "location" : 1, 
-        "avg_danger" : 1,
-        "team_status": 1,
-        "count" :1,
-        "damaged_users" :1,
-        "total_damaged_users" : 1
-        }}]
-        return self.resq_alerts.collection.aggregate(pip)
+    @classmethod
+    def update_team_status(self,  data):
+        return resq_alerts.update(
+           filter = {"_id":data["_id"]},
+           updated_data = {"$set" : {"status" :data["status"]}})
     
     
-    def get_data(self, user): 
-        pip = [{
-        "$geoNear": {
-            "near": user,  
+    @classmethod
+    def get_alerts(cls, tags, user, max_distance=1000, limit=50):
+       pipeline = [
+    {"$geoNear": {
+            "near": {
+                "type": "Point",
+                "coordinates": user
+            },
             "distanceField": "distance",
-            "spherical": True
-        }
-    },  
-    {"$project": {"_id": 0, "coordinates": 1, "distance": 1}},
-    {"$limit" : 5}]
-        return self.resq_alerts.collection.aggregate(pip);  
-
-
+            "maxDistance": max_distance,
+            "spherical": True,
+            "key": "coordinates"}},
+    {"$match": {
+                "tags": {"$in": tags} }},
+    {"$addFields": {
+            "avg_danger": {
+                "$ifNull": [
+                    {"$divide": ["$danger_total", "$count"]},
+                    0
+                ]},}},
+    {"$sort": {
+        "distance": 1,
+        "avg_danger": 1,
+        "count" : 1,
+        "team_status": 1}},
+    {"$project": {
+        "_id": 1,
+        "status": 1,
+        "location": 1,
+        "coordinates": 1,
+        "avg_danger": 1,
+        "info" : 1,
+        "count" :1,
+        "tags": 1,
+        "distance": 1}}]
+       
+       return list(resq_alerts.collection.aggregate(pipeline))
+     
+            
+    
 class TeamStatusManager : 
     _TEAM_STATUS = [
         "Area Handled" ,

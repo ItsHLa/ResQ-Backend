@@ -12,11 +12,10 @@ class TeamStatusView(APIView):
     
     def post(self, request, alert):
         data = request.data
+        data["id"] = alert
         serializer = TeamStatusSerializer(data=data, many=False)
         if serializer.is_valid():
-            AlertManager.update_team_status(
-                data=serializer.validated_data,
-                alert=ObjectId(alert))
+            serializer.update_status(data = serializer.validated_data)
             layer = get_channel_layer()
             async_to_sync(layer.group_send)(
                 "emergency_alerts",

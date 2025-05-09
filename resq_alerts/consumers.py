@@ -1,9 +1,10 @@
 import json
+from urllib.parse import parse_qs
 from channels.generic.websocket import AsyncWebsocketConsumer,WebsocketConsumer
 from asgiref.sync import sync_to_async
-from resq_alerts.tasks import get_locations, reverse_geocode_task
-from .serializers import LocationSeriaizer
-
+from resq_alerts.tasks import get_alerts_background_task,  reverse_geocode_task
+from .serializers import  LocationSeriaizer
+from django.core.cache import cache
 class UserAlert(AsyncWebsocketConsumer):
     async def connect(self):
         user = self.scope["user"]
@@ -31,53 +32,85 @@ class UserAlert(AsyncWebsocketConsumer):
         
         serializer = LocationSeriaizer(data=data)
         if serializer.is_valid():
+            
             serializer.validated_data["user_id"] = self.user
         
-            task = await sync_to_async(reverse_geocode_task.delay)(
-                serializer.validated_data
-            )
+            reverse_geocode_task.delay(serializer.validated_data)
 
         else:
-            await self.send(text_data=json.dumps(
-                {
-                    "error" : f"{serializer.errors}"
-                }
-            ))
-            
-                     
+            await self.send(text_data=json.dumps({"error" : f"{serializer.errors}"}))
+
 class EmergencyAlert(AsyncWebsocketConsumer):
     
+    async def get_location(self, data):
+            if all(key in data for key in ["lat", "lon"]):
+                self.coordinate = {
+                    "lat": float(data["lat"]),
+                    "lon": float(data["lon"])
+                }
+                await sync_to_async(cache.set)(
+                    f'user_{self.user}_location',
+                    self.coordinate,
+                    timeout=86400
+                )
+            else:
+                self.coordinate = await sync_to_async(cache.get)(f'user_{self.user}_location')
+                
+            if not self.coordinate:
+                await self.send(json.dumps({
+                "error": "Location Not Found"}))
+                return False
+            return True
+         
     async def connect(self):
         user = self.scope["user"]
         
         if not user.is_authenticated:
-           await  self.close(code=403)
-           return
+            await self.close(code=403)
+            return
         
         self.user = user.id
-        
-        await  self.channel_layer.group_add(
+        await self.channel_layer.group_add(
             "emergency_alerts",
-            self.channel_name)
-        
+            self.channel_name
+        )
         await self.accept()
-        
+    
     async def disconnect(self, code):
-        
-        await  self.channel_layer.group_discard(
+        await self.channel_layer.group_discard(
             "emergency_alerts",
-            self.channel_name)
-        
-    async def alert_handler(self, event):
-        await sync_to_async(get_locations.delay)()
+            self.channel_name
+        )
+    
+    async def get_alerts(self, event):
+        success = await self.get_location(event["data"])
+        if hasattr(self, 'coordinate') and success:
+            get_alerts_background_task.delay(self.user, self.coordinate)
+        else:
+            self.send(text_data=json.dump({"data" : "error"}))
     
     async def send_locations_to_ws(self, event):
         await self.send(text_data=json.dumps({
-        "locations": event["locations"],
-        "status": "Locations Fetched"
-    })) 
-      
+            "locations": event["locations"],
+            "status": "Location Fetched"
+        }))
+    
     async def receive(self, text_data=None, bytes_data=None):
-        data = json.loads(text_data)
-        if data["type"] == "get_locations":
-            await self.alert_handler({"type": "alert_handler"})
+        try:
+            data = json.loads(text_data)
+            
+            if data.get("type") == "get_alerts":
+                success = await self.get_location(data)
+                if success and hasattr(self, 'coordinate'):
+                    
+                    get_alerts_background_task.delay(self.user, self.coordinate)
+                    
+        except json.JSONDecodeError:
+            await self.send(json.dumps({
+                "error": "JSON Format Incorrect"
+            }))
+        except Exception as e:
+            await self.send(json.dumps({
+                "error": "Server Error",
+                "details": str(e)
+            }))
