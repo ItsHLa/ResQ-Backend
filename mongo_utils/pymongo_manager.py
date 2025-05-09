@@ -58,20 +58,16 @@ class PyMongoManager:
             filter = self.encryptor.encrypt_data(filter)
         return self.collection.delete_one(filter)
 
-    def find(self, query):
+    def find(self, query , projection = None):
         if self.encryption:
             query = self.encryptor.encrypt_data(query)
-        result = self.collection.find(query)
-        if self.encryption:
-            result = self.encryptor.decrypt_data(result)
+        result = self.collection.find(query , projection)
         return result
 
-    def find_one(self, query):
+    def find_one(self, query, projection = None):
         if self.encryption:
             query = self.encryptor.encrypt_data(query)
         result=  self.collection.find_one(query)
-        if self.encryption:
-            result = self.encryptor.decrypt_data(result)
         return result
 
     def aggregate(self, pip):
