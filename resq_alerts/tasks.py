@@ -43,7 +43,9 @@ def usgs_alerts():
     fetcher = SyriaEarthquakeFetcher(days_back=3, min_magnitude=4)
     earthquakes = fetcher.fetch()
     if earthquakes :
-        status = FireBase.send_notification_all_users(title="ResQ",body="body",topic="alerts")
+        status = FireBase.send_notification_all_users(
+            title="⚠️ Earthquake Alert ",
+            body="We just detected shaking near your area. Confirm Your Status NOW")
         if status :
                 return earthquakes
     
