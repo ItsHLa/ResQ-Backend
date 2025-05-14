@@ -47,6 +47,8 @@ class PasswordManager(ABC):
         return schema.validate(value)
     
     
+    
+    
 
 @receiver(post_save, sender=User)
 def save_password_history(sender, instance, created, **kwargs):

@@ -11,12 +11,13 @@ class ProfileDetailsView(APIView):
     
     def put(self, request, *args, **kwargs):
         data = request.data
-        serializer = ProfileSerializer(instance=profile, data=data)
+        serializer = ProfileSerializer(data=data)
         if serializer.is_valid():
             profile = serializer.update_profile(
                 user= request.user.id,
                 validated_data= serializer.validated_data
             )
+            serializer = ProfileSerializer(instance=profile)
             return Response(serializer.data, status=Status.OK)
         return Response(serializer.errors, status=Status.BAD_REQUEST)
         
@@ -64,7 +65,7 @@ class ProfilePhotoView(APIView):
 class DeactivateAccountView(APIView):
     permission_classes = [IsAuthenticated]
 
-    def patch(self, request, *args, **kwargs):
+    def put(self, request, *args, **kwargs):
         request.user.is_active = False
         request.user.save()
         return Response({"message": "Account deactivated successfully"}, status=Status.OK)

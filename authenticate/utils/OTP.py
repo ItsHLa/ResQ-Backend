@@ -13,16 +13,25 @@ User = settings.AUTH_USER_MODEL
 
 class OTPManager(models.Manager):
     
-        def get_otp(self, email):
-            email = EncryptorHelper().encrypt_data(email)
-            return OTP.objects.filter(email=email).order_by("-created").first()
     
+    def verify_otp (self, email, purpose, code):
+        otp = OTP.objects.filter(email=email,purpose =purpose).order_by("-created").first()
+        if otp.is_expired():
+            otp.delete()
+            return False, {'error' : "Your otp is expired"}
+        if not otp.is_correct(code):
+            return False, {'error' : "Your otp is incorrect"}
+        otp.delete()
+        return True, {"meg" : "success"}
+    
+       
 
 class OTP(models.Model):
     email = models.EmailField()
     code = models.CharField(max_length=6 , default=random.randint(100000, 999999))
     created = models.DateTimeField(auto_now_add=True)
     expiry = models.DateTimeField(null=True)
+    purpose = models.CharField(max_length=6, null=True )
     
     def is_expired(self):
         return timezone.now() > self.expiry

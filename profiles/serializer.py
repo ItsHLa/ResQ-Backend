@@ -4,10 +4,12 @@ from authenticate.models import User
 from authenticate.serializers import UserInfoSerializer
 from mongo_utils.object_id_field import ObjectIdField
 from django.core.files.storage import default_storage
-from .models import  profiles
-from utils.encryption_serializer import BaseEncryptedSerializer
 
-class ProfileSerializer(BaseEncryptedSerializer):
+from utils.encryption_helper import EncryptorHelper
+from .models import  profiles
+from utils.encryption_serializer import SerializerBaseEncryptedSerializer
+
+class ProfileSerializer(SerializerBaseEncryptedSerializer):
     id = ObjectIdField(source="_id", required=False)
     user = serializers.SerializerMethodField(required=False)
     profile_pictures = serializers.ListField(required=False)
@@ -27,7 +29,10 @@ class ProfileSerializer(BaseEncryptedSerializer):
         
         return profile
     
+    
+    ###ERROR HERE
     def get_user(self, obj):
+        print(obj)
         try:
             user = User.objects.get(id=obj['user_id'])
             return UserInfoSerializer(user).data
@@ -40,7 +45,7 @@ class ProfilePhotoSerializer(serializers.Serializer):
     
     def update_photo(self, user, validated_data, **kwarg):
         file_path = default_storage.save(f"profile/user_{user}.jpg", validated_data['photo'])
-        file_url = f"{settings.MEDIA_URL}{file_path}"
+        file_url = EncryptorHelper().encrypt_data(f"{settings.MEDIA_URL}{file_path}")
         profile = profiles.update(
             filter = {"user_id" : user},
             updated_data={"$push" : {"profile_pictures" : file_url}})
@@ -48,7 +53,7 @@ class ProfilePhotoSerializer(serializers.Serializer):
             raise serializers.ValidationError({"error": "Profile not found"})
         return profile
         
-class EmergencyInfoSerializer(serializers.Serializer):
+class EmergencyInfoSerializer(SerializerBaseEncryptedSerializer):
     skills = serializers.ListField(child = serializers.DictField())
     national_id = serializers.CharField(required = False)
     

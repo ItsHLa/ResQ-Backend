@@ -5,9 +5,7 @@ from authenticate.models import User
 from mongo_utils.pymongo_manager import PyMongoManager
 
     
-profiles = PyMongoManager(
-    collection_name="profiles",
-    enable_encryption=True)
+profiles = PyMongoManager(collection_name="profiles")
 
 @receiver(post_save, sender=User)
 def create_profile(sender, created, instance, **kwargs):
