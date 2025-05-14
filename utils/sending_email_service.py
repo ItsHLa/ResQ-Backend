@@ -14,10 +14,13 @@ from authenticate.utils.OTP import OTP
 class OTPService(ABC):
     
     @classmethod
-    def sendOTPByEmail(cls, email, code):
-        
+    def sendOTPByEmail(cls, purpose, email, code):
+        match = {
+            "signup" : "Email Verification",
+            "reset" : "Reset Password"
+        }
         send_mail(
-            subject= "Email Verification",
+            subject= match[purpose] ,
             message= f"Welcome, your verification code is {code}. It expires in 7 minutes.",
             from_email='resqteambackup@gmail.com',
             recipient_list=[email],

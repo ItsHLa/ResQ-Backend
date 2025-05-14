@@ -105,12 +105,12 @@ class SyriaEarthquakeFetcher:
 
 
 # # Example usage
-fetcher = SyriaEarthquakeFetcher(days_back=30, min_magnitude=4)
-earthquakes = fetcher.fetch()
+# fetcher = SyriaEarthquakeFetcher(days_back=30, min_magnitude=4)
+# earthquakes = fetcher.fetch()
 
-if earthquakes:
-    print(f"Found {len(earthquakes)} earthquake(s) in Syria:")
-    for eq in earthquakes:
-        print(f"{eq['properties']['place']} - Magnitude: {eq['properties']['mag']}")
-else:
-    print("No recent earthquakes detected in Syria.")
+# if earthquakes:
+#     print(f"Found {len(earthquakes)} earthquake(s) in Syria:")
+#     for eq in earthquakes:
+#         print(f"{eq['properties']['place']} - Magnitude: {eq['properties']['mag']}")
+# else:
+#     print("No recent earthquakes detected in Syria.")
