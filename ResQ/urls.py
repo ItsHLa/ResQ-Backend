@@ -5,14 +5,24 @@ from django.urls import include, path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    
+    # Auth System
     path('api/auth/', include("authenticate.urls")),
+    
+    # Profile Managment 
     path('api/profiles/', include("profiles.urls")),
+    
+    # Earthquacks Alerts 
     path('api/alerts/', include("resq_alerts.urls")),
+    
+    #ResQ Aware
+    path('api/aware/', include("resq_aware.urls")),
+    
+    
     # # Google Login/Signup with Allauth
     # path('api/auth/social/',include('rest_framework_social_oauth2.urls')),
     
     
-    path('api/maps/', include("resq_maps.urls")),
+    # path('api/maps/', include("resq_maps.urls")),
     
-    # path('api/teams/', include("resq_teams.urls")),
 ]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

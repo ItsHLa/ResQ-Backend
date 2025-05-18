@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.sites',
     'rest_framework',
+    'django_rest_passwordreset',
     'rest_framework.authtoken',
     'rest_framework_simplejwt',
     'rest_framework_simplejwt.token_blacklist',
@@ -43,7 +44,9 @@ INSTALLED_APPS = [
     'authenticate',
     'profiles',
     'resq_maps',
+    'resq_aware',
     'resq_alerts',
+    
 ]
 
 MIDDLEWARE = [
@@ -159,6 +162,8 @@ REST_FRAMEWORK = {
 
 }
 
+REST_USE_JWT = True
+
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME':timedelta(days=15),
     'REFRESH_TOKEN_LIFETIME':timedelta(days=30),
@@ -173,6 +178,8 @@ EMAIL_PORT = os.getenv("EMAIL_PORT")
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS")
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL")
+
 
 MONGO_URI = os.getenv("MONGO_URI")
 MONGO_DB_NAME = os.getenv("MONGO_DB_NAME")
