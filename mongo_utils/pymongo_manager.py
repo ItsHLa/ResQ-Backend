@@ -1,7 +1,6 @@
 from django.conf import settings
 from pymongo import ReturnDocument
 from mongo_utils.pymongo_connection import MongoDBConnection
-from utils.encryption_helper import EncryptorHelper
 
 class PyMongoManager:
 
