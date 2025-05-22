@@ -10,3 +10,8 @@ class SaftyModuleSerializer(serializers.Serializer):
     description = serializers.CharField()
     tips = serializers.ListField(required = False)
     
+    
+class FirstAidModuleSerializer(serializers.Serializer):
+    id = ObjectIdField(source="_id")
+    topic = serializers.CharField()
+    first_aid_procedures = serializers.DictField(required = False)
