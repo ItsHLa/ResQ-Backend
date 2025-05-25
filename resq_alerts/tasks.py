@@ -1,43 +1,77 @@
 import json
 import logging
 
+from bson import ObjectId
+
 from utils.firebase import FireBase
-from utils.graph_hopper_helper import GraphHopperHelper
-# from utils.firebase import FireBase
+
+
+from utils.open_street_api import NominatimReverse
 from utils.usgs_helper import SyriaEarthquakeFetcher
 from profiles.models import profiles
+from .models import resqAlerts
+from resq_maps.models import PlacesManager, resqPlaces
 logger = logging.getLogger("celery")
-from django_celery_beat.models import PeriodicTask, IntervalSchedule
+
 from celery import shared_task
 from django.core.cache import cache
-from resq_alerts.models import AlertManager
-from resq_alerts.serializers import LocationSeriaizer,GetLocationSeriaizer
+from resq_alerts.models import AlertManager, DangerLevel
+from resq_alerts.serializers import GetLocationSeriaizer, LocationSerializer
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync 
 
 @shared_task
-def reverse_geocode_task(data):
-    lat = data["lat"]
-    lon = data["lon"]
-    key = f"location:{round(lat, 4)}:{round(lon, 4)}"
-    info = cache.get(key)
+def reverse_geocode_task(data, user):
+    key = f"{data["lat"]}_{data["lon"]}"
+    cache_key = cache.get(key)
+    place = None
+    location = {
+        "lat" : data.pop("lat"),
+        "lon" : data.pop("lon"),
+    }
+    if cache_key:
+        place = resqPlaces.find_one({"_id" : ObjectId(cache_key)})
+    else:
+            # Try to find existing place
+            place = resqPlaces.find_one(location)
+            if place:
+                print("FOUND")
+                cache.set(key, str(place["_id"]), timeout=86400)
+            else:
+                print("NOT FOUND")
+                response = NominatimReverse.get_response(33.5138, 36.2765)
+                if response:
+                    id = resqPlaces.create(response)
+                    cache.set(key, str(id), timeout=86400)
+            
+    danger_level = DangerLevel[data["emergency_type"].upper()]
+    info = {
+        "user" : user,
+        "emergency_type" :data["emergency_type"],
+        "danger_level" :danger_level.code,
+        "tags" : danger_level.teams,
+        "location" :{
+            "id" : str(place["_id"]),
+            "coordinates" : place["location"]["coordinates"],
+            "display_name" : place["display_name"]
+        } 
+        }
     
-    if not info:
-        info = GraphHopperHelper.reverse_geocode_graphhopper(lat=lat, lon=lon)
-        cache.set(key, info, timeout=86400)
-        
-    data["location"] = info    
-    serializer = LocationSeriaizer(data=data)
+     
+    print(info)
+    serializer = LocationSerializer(data=info)
     if serializer.is_valid():
-        serializer.save()
-    layer = get_channel_layer()
-    async_to_sync(layer.group_send)(
+        print(serializer.validated_data)
+        serializer.save() 
+        layer = get_channel_layer()
+        async_to_sync(layer.group_send)(
                 "emergency_alerts" ,
                 {"type" : "get_alerts",
                  "data" :"New Alert!"})
-    return info
-               
-    
+        return serializer.data
+    else:
+        return serializer.errors
+                  
 @shared_task
 def usgs_alerts():
     fetcher = SyriaEarthquakeFetcher(days_back=3, min_magnitude=4)
@@ -48,21 +82,15 @@ def usgs_alerts():
             body="We just detected shaking near your area. Confirm Your Status NOW")
         if status :
                 return earthquakes
-    
-    
+       
 @shared_task
 def get_alerts_background_task(user_id, coordinates):
-    profile = profiles.find_one(
-        query = {"user_id" : user_id}
-    )
-    print("coordinates",str(coordinates))
-    user_skill_types = [skill["type"] for skill in profile["skills"]]
-    print(user_skill_types)
-    alerts = AlertManager.get_alerts(
-        tags=user_skill_types,
-        user=coordinates
-        
-    )
+    profile = profiles.find_one(query = {"user_id" : user_id},projection={"skills" : 1})
+    
+    skills = [skill["type"] for skill in profile["skills"]]
+    
+    alerts= resqAlerts.get_alerts(coordinates = coordinates,skills=skills)
+    
     serializer = GetLocationSeriaizer(alerts, many=True)
     
     layer = get_channel_layer()    
@@ -70,3 +98,4 @@ def get_alerts_background_task(user_id, coordinates):
         "type" : "send_locations_to_ws",
         "locations" : serializer.data})
     return serializer.data
+

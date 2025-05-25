@@ -1,24 +1,33 @@
 import json
 from urllib.parse import parse_qs
-from channels.generic.websocket import AsyncWebsocketConsumer,WebsocketConsumer
+from channels.generic.websocket import AsyncWebsocketConsumer
 from asgiref.sync import sync_to_async
 from resq_alerts.tasks import get_alerts_background_task,  reverse_geocode_task
-from .serializers import  LocationSeriaizer
+from .serializers import  GetAlertLocationSerializer
 from django.core.cache import cache
+
+
 class UserAlert(AsyncWebsocketConsumer):
     async def connect(self):
         user = self.scope["user"]
+        query_string = self.scope["query_string"].decode()
+        params = parse_qs(query_string)
+        anonymous = params.get("anonymous",False)
         
         if not user.is_authenticated:
             await self.close(code=403)
             return
         
-        self.user = user.id
+        if anonymous:
+            self.user = f"Anonymous{user.id}"
+        else:
+            self.user = user.id
         
         await self.channel_layer.group_add(
             "user_alerts",
             self.channel_name
         )
+        
         await self.accept()
         
     async def disconnect(self, code):
@@ -30,15 +39,18 @@ class UserAlert(AsyncWebsocketConsumer):
     async def receive(self, text_data=None, bytes_data=None):
         data = json.loads(text_data)
         
-        serializer = LocationSeriaizer(data=data)
+        serializer = GetAlertLocationSerializer(data=data)
         if serializer.is_valid():
             
-            serializer.validated_data["user_id"] = self.user
-        
-            reverse_geocode_task.delay(serializer.validated_data)
+            reverse_geocode_task.delay(
+                data=serializer.data,
+                user=self.user)
 
         else:
             await self.send(text_data=json.dumps({"error" : f"{serializer.errors}"}))
+
+
+
 
 class EmergencyAlert(AsyncWebsocketConsumer):
     
@@ -65,11 +77,15 @@ class EmergencyAlert(AsyncWebsocketConsumer):
     async def connect(self):
         user = self.scope["user"]
         
-        if not user.is_authenticated:
+        is_auth = await sync_to_async(lambda: user.is_authenticated)()
+        is_emergency = await sync_to_async(user.has_role)("emergency")
+        
+        if (not is_auth) or (not is_emergency):
             await self.close(code=403)
             return
         
         self.user = user.id
+        
         await self.channel_layer.group_add(
             "emergency_alerts",
             self.channel_name
@@ -102,7 +118,7 @@ class EmergencyAlert(AsyncWebsocketConsumer):
             if data.get("type") == "get_alerts":
                 success = await self.get_location(data)
                 if success and hasattr(self, 'coordinate'):
-                    
+                    self.coordinate = [self.coordinate["lon"],self.coordinate["lat"]]
                     get_alerts_background_task.delay(self.user, self.coordinate)
                     
         except json.JSONDecodeError:
