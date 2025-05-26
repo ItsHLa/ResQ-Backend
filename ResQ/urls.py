@@ -18,11 +18,13 @@ urlpatterns = [
     #ResQ Aware
     path('api/aware/', include("resq_aware.urls")),
     
+    # ResQ Maps
+    path('api/maps/', include("resq_maps.urls")),
     
     # # Google Login/Signup with Allauth
     # path('api/auth/social/',include('rest_framework_social_oauth2.urls')),
     
     
-    # path('api/maps/', include("resq_maps.urls")),
+    
     
 ]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
