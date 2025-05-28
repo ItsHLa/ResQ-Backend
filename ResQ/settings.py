@@ -1,8 +1,16 @@
+import dj_database_url
 from firebase_admin import credentials
 from datetime import timedelta
 from pathlib import Path
 import os
-from dotenv import load_dotenv
+
+from environ import Env
+
+env = Env()
+env.read_env()
+
+ENVIRONMENT = env("ENVIRONMENT", default="production")
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -11,12 +19,17 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure--6j#i3=8h7g@wd%rq3mfkfs&e5edue-1#g55xrxr_q56p8i#&='
+SECRET_KEY = env("SECRET_KEY")
+ENCRYPT_KEY = env("ENCRYPT_KEY")
+ENCRYPT = env("ENCRYPT")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+if ENVIRONMENT == "development" :
+    DEBUG = True
+else:
+    DEBUG = False
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.ngrok-free.app']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.ngrok-free.app', "ResQ.up.railway.app"]
 
 
 
@@ -58,7 +71,11 @@ MIDDLEWARE = [
     
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    
+    "whitenoise.middleware.WhiteNoiseMiddleware",
 ]
+
+
 
 ROOT_URLCONF = 'ResQ.urls'
 
@@ -84,6 +101,7 @@ ASGI_APPLICATION = 'ResQ.asgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -91,16 +109,28 @@ DATABASES = {
     }
 }
 
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.mysql',  
-#         'NAME': 'resq_db',  
-#         'USER': 'root',  # اسم المستخدم في MySQL
-#         'PASSWORD': 'godako1411',  
-#         'HOST': 'localhost',  
-#         'PORT': '3306',  
-#     }
-# }
+if ENVIRONMENT == 'production':
+    DATABASES = {
+        'default': dj_database_url.config(default=os.getenv('POSTGRES_URL'))}
+# if ENVIRONMENT == "production":
+#     MONGO_URI = os.getenv('POSTGRES_URL')
+# else:
+MONGO_URI ="mongodb://localhost:27017/"
+
+# SETUP CHANNELS HOST
+CHANNEL_HOST = ("localhost", 6379)
+if ENVIRONMENT == "production":
+        CHANNEL_HOST= env('REDIS_URL',default='redis://localhost:6379/0'),
+            
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+             "hosts":[CHANNEL_HOST]
+        },
+    },
+}
 
 
 # Password validation
@@ -109,14 +139,9 @@ DATABASES = {
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-        # 'OPTIONS': {
-        #     'user_attributes': ('username', 'email'),
-        #     'max_similarity': 0.5,
-        # },
     },
     {
         'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-        # 'OPTIONS': {'min_length': 8},
     },
     {
         'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
@@ -180,26 +205,16 @@ EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL")
 
 
-MONGO_URI = os.getenv("MONGO_URI")
+
 MONGO_DB_NAME = os.getenv("MONGO_DB_NAME")
 
-MASTER_KEY = os.getenv("MASTER_KEY")
-MY_ENCRYPTION_KEY = os.getenv("MY_ENCRYPTION_KEY")
-ENCRYPTON = True
 GRAPH_HOPPER_API_KEY = os.getenv("GRAPH_HOPPER_API_KEY")
 
 
-CHANNEL_LAYERS = {
-    "default": {
-        "BACKEND": "channels_redis.core.RedisChannelLayer",
-        "CONFIG": {
-            "hosts": [("localhost", 6379)],
-        },
-    },
-}
 
-CELERY_BROKER_URL = 'redis://localhost:6379/0'   # هذا هو السيرفر الوسيط
-CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'
+CELERY_BROKER_URL = env('REDIS_URL',default='redis://localhost:6379/0')   
+CELERY_RESULT_BACKEND = env('REDIS_URL',default='redis://localhost:6379/0')  
+ 
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
@@ -262,3 +277,4 @@ SOCIAL_AUTH_GOOGLE_OAUTH2_EXTRA_DATA = ['first_name', 'last_name']
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 
+STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
