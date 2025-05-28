@@ -9,13 +9,13 @@ from utils.firebase import FireBase
 from utils.open_street_api import NominatimReverse
 from utils.usgs_helper import SyriaEarthquakeFetcher
 from profiles.models import profiles
-from .models import resqAlerts
-from resq_maps.models import PlacesManager, resqPlaces
+from .models import resqAlerts, resqEmergency
+from resq_maps.models import resqPlaces
 logger = logging.getLogger("celery")
 
 from celery import shared_task
 from django.core.cache import cache
-from resq_alerts.models import AlertManager, DangerLevel
+
 from resq_alerts.serializers import GetLocationSeriaizer, LocationSerializer
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync 
@@ -43,13 +43,15 @@ def reverse_geocode_task(data, user):
                 if response:
                     id = resqPlaces.create(response)
                     cache.set(key, str(id), timeout=86400)
-            
-    danger_level = DangerLevel[data["emergency_type"].upper()]
+                    
+    emergency = resqEmergency.find_one(
+        query={"type" : data["emergency_type"]})
+    
     info = {
         "user" : user,
-        "emergency_type" :data["emergency_type"],
-        "danger_level" :danger_level.code,
-        "tags" : danger_level.teams,
+        "emergency_type" :emergency["emergency_type"],
+        "danger_level" :emergency["emergency_code"],
+        "tags" : emergency["response_teams"],
         "location" :{
             "id" : str(place["_id"]),
             "coordinates" : place["location"]["coordinates"],

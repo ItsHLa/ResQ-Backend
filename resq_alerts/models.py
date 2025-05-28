@@ -12,20 +12,20 @@ class TeamStatus(Enum):
     def __init__(self, code: int):
         self.code = code  
 
-class DangerLevel(Enum):
-    """Represents danger levels and their assigned response teams."""
-    SAFE = (0, ["Communication Team"])
-    INJURED = (1, ["Medical Team"])
-    MEDICAL_EMERGENCY = (2, ["Medical Team"])
-    MISSING_PERSON = (2, ["Community Outreach"])  
-    COLLAPSED_BUILDING = (3, ["First Responders", "Engineering Team"])
-    TRAPPED = (4, ["First Responders"])
-    FIRE_AFTERSHOCK = (4, ["Engineering Team", "First Responders"]) 
-    NEED_RESCUE = (4, ["First Responders"])
+# class DangerLevel(Enum):
+#     """Represents danger levels and their assigned response teams."""
+#     SAFE = (0, ["Communication Team"])
+#     INJURED = (1, ["Medical Team"])
+#     MEDICAL_EMERGENCY = (2, ["Medical Team"])
+#     MISSING_PERSON = (2, ["Community Outreach"])  
+#     COLLAPSED_BUILDING = (3, ["First Responders", "Engineering Team"])
+#     TRAPPED = (4, ["First Responders"])
+#     FIRE_AFTERSHOCK = (4, ["Engineering Team", "First Responders"]) 
+#     NEED_RESCUE = (4, ["First Responders"])
 
-    def __init__(self, code: int, teams: List[str]):
-        self.code = code  
-        self.teams = teams  
+#     def __init__(self, code: int, teams: List[str]):
+#         self.code = code  
+#         self.teams = teams  
 
 class AlertManager(PyMongoManager):
     
@@ -38,7 +38,7 @@ class AlertManager(PyMongoManager):
                 "$addToSet" :{"tags" :{ "$each": data["tags"] }},
                 "$push": {  
                     "info": {  
-                        "damaged_users": data["user"],
+                        "user": data["user"],
                         "emergency_type": data["emergency_type"],
                         "timestamp": datetime.now()}},
                 "$set" :{
@@ -113,6 +113,7 @@ class AlertManager(PyMongoManager):
         return  self.aggregate(pipeline)
 
 resqAlerts = AlertManager(collection_name="resq_alerts")
+resqEmergency = PyMongoManager(collection_name="resq_alert_config")
 
 resqAlerts.create_indexes([
     ( "location.coordinates", "2dsphere" ),
