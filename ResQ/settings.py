@@ -30,7 +30,9 @@ if ENVIRONMENT == "development" :
 else:
     DEBUG = False
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.ngrok-free.app', '*.railway.internal']
+ALLOWED_HOSTS = [
+    'localhost', '127.0.0.1',
+    '.ngrok-free.app', 'resq.railway.internal']
 
 
 
@@ -112,7 +114,12 @@ DATABASES = {
 
 if ENVIRONMENT == 'production':
     DATABASES = {
-        'default': dj_database_url.config(default=env('POSTGRES_URL'))}
+        'default': dj_database_url.config(
+        default=os.getenv('POSTGRES_URL'),
+        conn_max_age=600,
+        conn_health_checks=True,
+        ssl_require=True
+    )}
 # if ENVIRONMENT == "production":
 #     MONGO_URI = os.getenv('POSTGRES_URL')
 # else:
