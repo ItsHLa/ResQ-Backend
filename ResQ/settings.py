@@ -34,6 +34,7 @@ ALLOWED_HOSTS = [
     'localhost', '127.0.0.1',
     '.ngrok-free.app', 'resqserver.up.railway.app']
 
+CSRF_TRUSTED_ORIGINS = ['https://resqserver.up.railway.app']
 
 
 # Application definition
