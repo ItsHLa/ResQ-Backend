@@ -27,7 +27,7 @@ class EncryptorHelper:
         """
         Recursively encrypts data structure.
         """
-        if settings.ENCRYPTON:
+        if settings.ENCRYPT:
             try:
                 if isinstance(data, dict):
                     return {key: self.encrypt_data(value) for key, value in data.items()}
@@ -45,7 +45,7 @@ class EncryptorHelper:
         """
         Recursively decrypts data structure.
         """
-        if settings.ENCRYPTON:
+        if settings.ENCRYPT:
             if isinstance(data, dict):
                 return {key: self.decrypt_data(value) for key, value in data.items()}
             elif isinstance(data, list):
