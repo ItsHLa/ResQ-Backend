@@ -80,6 +80,7 @@ def usgs_alerts():
     earthquakes = fetcher.fetch()
     if earthquakes :
         status = FireBase.send_notification_all_users(
+            topic="alert",
             title="⚠️ Earthquake Alert ",
             body="We just detected shaking near your area. Confirm Your Status NOW")
         if status :
