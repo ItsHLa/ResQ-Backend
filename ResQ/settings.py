@@ -121,22 +121,25 @@ if ENVIRONMENT == 'production':
         conn_health_checks=True,
         ssl_require=True
     )}
-# if ENVIRONMENT == "production":
-#     MONGO_URI = os.getenv('POSTGRES_URL')
-# else:
-MONGO_URI ="mongodb://localhost:27017/"
+    
+if ENVIRONMENT == "production":
+    MONGO_URI = os.getenv('MONGO_URL')
+else:
+    MONGO_URI ="mongodb://localhost:27017/"
 
 # SETUP CHANNELS HOST
-CHANNEL_HOST = ("localhost", 6379)
+
 if ENVIRONMENT == "production":
-        CHANNEL_HOST= env('REDIS_URL',default='redis://localhost:6379/0'),
+        REDIS_URL= env('REDIS_URL')
+else:
+    REDIS_URL = 'redis://localhost:6379/0'
             
 
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-             "hosts":[CHANNEL_HOST]
+             "hosts":[REDIS_URL]
         },
     },
 }
@@ -221,8 +224,8 @@ GRAPH_HOPPER_API_KEY = os.getenv("GRAPH_HOPPER_API_KEY")
 
 
 
-CELERY_BROKER_URL = env('REDIS_URL',default='redis://localhost:6379/0')   
-CELERY_RESULT_BACKEND = env('REDIS_URL',default='redis://localhost:6379/0')  
+CELERY_BROKER_URL = REDIS_URL
+CELERY_RESULT_BACKEND = REDIS_URL
  
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
@@ -248,8 +251,6 @@ CRED = credentials.Certificate({
     "auth_provider_x509_cert_url": env("FIREBASE_AUTH_PROVIDER_X509_CERT_URL"),
     "client_x509_cert_url": env("FIREBASE_CLIENT_X509_CERT_URL"),
 })
-
-
 
 
 CELERY_BEAT_SCHEDULE = {
