@@ -16,9 +16,9 @@ class SecureDatabaseEncryptor:
         """Initialize the encryption key and cipher from Django settings"""
         with cls._lock:
             if cls._cipher is None:
-                if not hasattr(settings, 'MY_ENCRYPTION_KEY'):
-                    raise ValueError("MY_ENCRYPTION_KEY not found in Django settings")
-                cls._key = base64.urlsafe_b64decode(settings.MY_ENCRYPTION_KEY.encode('utf-8'))
+                if not hasattr(settings, 'ENCRYPT_KEY'):
+                    raise ValueError("ENCRYPT_KEY not found in Django settings")
+                cls._key = base64.urlsafe_b64decode(settings.ENCRYPT_KEY.encode('utf-8'))
                 cls._cipher = AESGCMSIV(cls._key)
     
     @classmethod
