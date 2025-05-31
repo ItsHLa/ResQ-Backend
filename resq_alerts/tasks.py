@@ -45,7 +45,7 @@ def reverse_geocode_task(data, user):
                     cache.set(key, str(id), timeout=86400)
                     
     emergency = resqEmergency.find_one(
-        query={"type" : data["emergency_type"]})
+        query={"emergency_type" : data["emergency_type"]})
     
     info = {
         "user" : user,
