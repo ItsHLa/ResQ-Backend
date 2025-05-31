@@ -3,7 +3,7 @@ from firebase_admin import credentials
 from datetime import timedelta
 from pathlib import Path
 import os
-
+from celery.schedules import crontab
 from environ import Env
 
 env = Env()
@@ -255,8 +255,8 @@ CRED = credentials.Certificate({
 
 CELERY_BEAT_SCHEDULE = {
     'example-task': {
-        'task': 'resq_alerts.tasks.usgs_alerts',  
-        'schedule': 60.0,  
+        'task': 'resq_alerts.tasks.usgs_alerts',
+        'schedule': crontab(minute=0, hour=0),  # Runs daily at midnight
     },
 }
 
