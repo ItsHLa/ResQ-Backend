@@ -21,8 +21,8 @@ from resq_alerts.serializers import GetLocationSeriaizer, LocationSerializer
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync 
 
-@shared_task(bind=True)
-def reverse_geocode_task(data : Dict, user):
+@shared_task
+def reverse_geocode_task(data, user):
     key = f"{data["lat"]}_{data["lon"]}"
     cache_key = cache.get(key)
     place = None
@@ -76,7 +76,7 @@ def reverse_geocode_task(data : Dict, user):
     else:
         return serializer.errors
             
-@shared_task(bind=True)
+@shared_task
 def usgs_alerts():
     fetcher = SyriaEarthquakeFetcher(days_back=3, min_magnitude=4)
     earthquakes = fetcher.fetch()
@@ -88,7 +88,7 @@ def usgs_alerts():
         if status :
                 return earthquakes
        
-@shared_task(bind=True)
+@shared_task
 def get_alerts_background_task(user_id, coordinates):
     profile = profiles.find_one(query = {"user_id" : user_id},projection={"skills" : 1})
     
