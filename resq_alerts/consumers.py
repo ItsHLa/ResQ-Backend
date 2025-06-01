@@ -118,7 +118,7 @@ class EmergencyAlert(AsyncWebsocketConsumer):
             if data.get("type") == "get_alerts":
                 success = await self.get_location(data)
                 if success and hasattr(self, 'coordinate'):
-                    self.coordinate = [self.coordinate["lon"],self.coordinate["lat"]]
+                    self.coordinate = [self.coordinate["lat"], self.coordinate["lon"]]
                     get_alerts_background_task.delay(self.user, self.coordinate)
                     
         except json.JSONDecodeError:

@@ -16,8 +16,8 @@ class GetAlertLocationSerializer(serializers.Serializer):
     lat = serializers.CharField()
     emergency_type = serializers.ChoiceField(choices=["safe" , "other", "injured", "medical_emergency", "missing_person", "collapsed_building", "trapped", "fire_aftershock", "need_rescue"])
 
-class LocationSerializer(serializers.Serializer):
-    
+class LocationSerializer(SerializerBaseEncryptedSerializer):
+    ENCRYPTED_FIELDS = ['tags', 'emergency_type']
     user = serializers.JSONField(required = False)
     emergency_type = serializers.CharField(required = False)
     tags = serializers.ListField(required = False)

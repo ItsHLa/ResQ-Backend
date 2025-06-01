@@ -30,12 +30,13 @@ def reverse_geocode_task(data, user):
         "lat" : data.pop("lat"),
         "lon" : data.pop("lon"),
     }
+    print(location)
     if cache_key:
         print("place found cache")
         place = resqPlaces.find_one({"_id" : ObjectId(cache_key)})
     else:
             # Try to find existing place
-            place = resqPlaces.find_one(location)
+            place = resqPlaces.find_one(query=location)
             if place:
                 print("FOUND DB")
                 cache.set(key, str(place["_id"]), timeout=86400)
@@ -48,6 +49,8 @@ def reverse_geocode_task(data, user):
                     
     emergency = resqEmergency.find_one(
         query={"emergency_type" : data["emergency_type"]})
+    if emergency:
+        print("Emergency Found")
     
     info = {
         "user" : user,
