@@ -1,5 +1,6 @@
 import json
 import logging
+from typing import Dict
 
 from bson import ObjectId
 
@@ -21,7 +22,7 @@ from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync 
 
 @shared_task(bind=True)
-def reverse_geocode_task(data, user):
+def reverse_geocode_task(data : Dict, user):
     key = f"{data["lat"]}_{data["lon"]}"
     cache_key = cache.get(key)
     place = None
