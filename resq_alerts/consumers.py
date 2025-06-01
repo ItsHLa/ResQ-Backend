@@ -41,9 +41,9 @@ class UserAlert(AsyncWebsocketConsumer):
         
         serializer = GetAlertLocationSerializer(data=data)
         if serializer.is_valid():
-            
+            print(serializer.validated_data)
             reverse_geocode_task.delay(
-                data=serializer.data,
+                data=serializer.validated_data,
                 user=self.user)
 
         else:
