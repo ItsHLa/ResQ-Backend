@@ -1,0 +1,1 @@
+cp Procfile.web Procfile
