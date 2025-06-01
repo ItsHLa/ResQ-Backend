@@ -130,7 +130,7 @@ else:
 # SETUP CHANNELS HOST
 
 if ENVIRONMENT == "production":
-        REDIS_URL= env('REDIS_URL')
+    REDIS_URL= env('REDIS_URL')
 else:
     REDIS_URL = 'redis://localhost:6379/0'
             
