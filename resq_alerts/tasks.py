@@ -17,8 +17,9 @@ from asgiref.sync import async_to_sync
 
 @shared_task(bind=True, max_retries=3, default_retry_delay=60)
 def reverse_geocode_task(self, data, user):
+    print(data)
     try:
-        key = f"{data['lat']}_{data['lon']}"
+        key = f"{data["lat"]}_{data["lon"]}"
         cache_key = cache.get(key)
         place = None
         location = {
