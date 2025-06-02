@@ -11,7 +11,7 @@ from .serializers import TeamStatusSerializer
 class EmergencyTypes(APIView):
     
     def get(self, request):
-        types = resqEmergency.collection.distinct("type")
+        types = resqEmergency.collection.distinct("emergency_type")
         return Response({"types" : types},status=Status.OK)
 
 class TeamStatusView(APIView):
