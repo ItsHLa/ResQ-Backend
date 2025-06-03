@@ -1,1 +1,0 @@
-worker: celery -A ResQ worker --loglevel=info --without-heartbeat --without-mingle --without-gossip --max-memory-per-child=250000 --concurrency=2

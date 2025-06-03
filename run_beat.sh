@@ -1,1 +1,0 @@
-cp Procfile.beat Procfile
