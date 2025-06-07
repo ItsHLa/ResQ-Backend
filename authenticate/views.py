@@ -38,11 +38,7 @@ class GenerateOTPView(APIView):
                 purpose= purpose,
                 email =email ,
                 code= otp.code)
-            response = {"message": "OTP sent successfully"}
-            if (purpose == "reset"):
-                uid = urlsafe_base64_encode(force_str(serializer.validated_data["email"]).encode())
-                response["uid"] = uid
-            return Response(response, status=Status.OK)
+            return Response({"message": "OTP sent successfully"}, status=Status.OK)
         return Response(serializer.errors , status=Status.BAD_REQUEST)
 
 # done
@@ -120,16 +116,14 @@ class ChangePasswordView(APIView):
     
 #done                   
 class PasswordResetConfirmView(APIView):
-    def post(self, request, uid):
+    def post(self, request):
         serializer = PasswordResetConfirmSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.validate_password(
             new_password= serializer.validated_data["new_password"],
             confirm_password=serializer.validated_data["confirm_password"],)
         
-        succes = serializer.reset_password(
-            validated_data=serializer.validated_data,
-            uid=uid)
+        succes = serializer.reset_password(validated_data=serializer.validated_data)
         if succes:
             return Response({"msg": "Password reset successful"}, status=Status.OK)
         else:               

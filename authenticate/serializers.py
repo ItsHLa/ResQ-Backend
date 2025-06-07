@@ -138,7 +138,9 @@ class GenerateOTPSerializer(SerializerBaseEncryptedSerializer):
         
        
     
-class PasswordResetConfirmSerializer(serializers.Serializer):
+class PasswordResetConfirmSerializer(SerializerBaseEncryptedSerializer):
+    ENCRYPTED_FIELDS = ["email"]
+    email = serializers.EmailField()
     otp = serializers.CharField(max_length=6)
     confirm_password = serializers.CharField(write_only=True,required=True)
     new_password = serializers.CharField(write_only=True,required=True)
@@ -157,8 +159,8 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
     
     
     
-    def reset_password(self,  uid, validated_data):
-        email = force_str(urlsafe_base64_decode(uid))
+    def reset_password(self,  validated_data):
+        email = validated_data["email"]
         print(email)
         valid, msg = OTP.objects.verify_otp(
             email = email,
