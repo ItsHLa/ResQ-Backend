@@ -3,6 +3,7 @@ import logging
 from typing import Dict
 
 from bson import ObjectId
+import numpy as np
 
 from utils.firebase import FireBase
 
@@ -47,22 +48,21 @@ def reverse_geocode_task(data, user):
                     id = resqPlaces.create(response)
                     cache.set(key, str(id), timeout=86400)
                     
-    emergency = resqEmergency.find_one(
-        query={"emergency_type" : data["emergency_type"]})
-    if emergency:
+    emergencies = resqEmergency.get_emergency_type(data)
+    if emergencies:
         print("Emergency Found")
     
+    
     info = {
-        "user" : user,
-        "emergency_type" :emergency["emergency_type"],
-        "danger_level" :emergency["emergency_code"],
-        "tags" : emergency["response_teams"],
-        "location" :{
-            "id" : str(place["_id"]),
-            "coordinates" : place["location"]["coordinates"],
-            "display_name" : place["display_name"]
-        } 
-        }
+    "user": user,
+    "emergency_type": emergencies.get("emergency_types", []),
+    "danger_level": emergencies.get("danger_level", 0),
+    "tags": emergencies.get("tags", []),
+    "location": {
+        "id": str(place["_id"]),
+        "coordinates": place["location"]["coordinates"],
+        "display_name": place["display_name"]
+    }}
     
      
     print(info)
@@ -93,11 +93,12 @@ def usgs_alerts():
        
 @shared_task
 def get_alerts_background_task(user_id, coordinates):
-    profile = profiles.find_one(query = {"user_id" : user_id},projection={"skills" : 1})
+    skills = profiles.get_skills(user_id)
+    # profile = profiles.find_one(query = {"user_id" : user_id},projection={"skills" : 1})
     
-    skills = [skill["type"] for skill in profile["skills"]]
+    # skills = [skill["type"] for skill in profile["skills"]]
     
-    alerts= resqAlerts.get_alerts(coordinates = coordinates,skills=skills)
+    alerts= resqAlerts.get_nearby_alerts(coordinates = coordinates,skills=skills)
     
     serializer = GetLocationSeriaizer(alerts, many=True)
     

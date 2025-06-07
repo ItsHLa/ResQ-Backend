@@ -1,4 +1,3 @@
-import json
 from rest_framework import serializers
 
 from utils.encryption_serializer import SerializerBaseEncryptedSerializer
@@ -14,14 +13,17 @@ class LocationInfoSerializer(serializers.Serializer):
 class GetAlertLocationSerializer(serializers.Serializer):
     lon = serializers.CharField()
     lat = serializers.CharField()
-    emergency_type = serializers.ChoiceField(choices=["safe" , "other", "injured", "medical_emergency", "missing_person", "collapsed_building", "trapped", "fire_aftershock", "need_rescue"])
+    emergency_type = serializers.ListField(child=
+                        serializers.ChoiceField(choices=
+                            ["Safe" , "Injured", "Medical Emergency", "Missing Person", "Collapsed Building", "Trapped", "Fire Aftershock"]))
 
 class LocationSerializer(SerializerBaseEncryptedSerializer):
     ENCRYPTED_FIELDS = ['tags', 'emergency_type']
+    
     user = serializers.JSONField(required = False)
-    emergency_type = serializers.CharField(required = False)
+    emergency_type = serializers.ListField(child=serializers.CharField(required = False),required = False)
     tags = serializers.ListField(required = False)
-    danger_level = serializers.IntegerField(required = False)
+    danger_level = serializers.FloatField(required = False)
     location = LocationInfoSerializer(required = False)
     
     def create(self, validated_data):
@@ -41,8 +43,7 @@ class GetLocationSeriaizer(SerializerBaseEncryptedSerializer):
         1: "safe",
         2: "low",
         3: "moderate",
-        4: "high",
-        5: "critical"}
+        4: "critical"}
         return categories.get(rounded,"UnKnown")
     
     def get_team_status(self,obj):
@@ -61,7 +62,7 @@ class GetLocationSeriaizer(SerializerBaseEncryptedSerializer):
     
     
 class TeamStatusSerializer(serializers.Serializer):
-    id = ObjectIdField(source="_id",required = False)
+    id = serializers.CharField()
     status = serializers.ChoiceField(choices=[
        "Area Handled",
         "On Site",
@@ -69,8 +70,6 @@ class TeamStatusSerializer(serializers.Serializer):
         "No Team on Site"
     ])
     
-    def update_status(self, data):
-        data["status"] = TeamStatus[data["status"].upper().replace(" ","_")].code
-        return resqAlerts.update_team_status(data = data)
-        
+    def set_status(self, data):
+        return resqAlerts.update_team_status(data)
     

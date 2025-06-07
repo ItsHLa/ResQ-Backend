@@ -1,6 +1,8 @@
 from bson import ObjectId
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from profiles.models import profiles
 from resq_alerts.models import resqEmergency
 from utils.status import Status
 from asgiref.sync import async_to_sync
@@ -14,22 +16,24 @@ class EmergencyTypes(APIView):
         types = resqEmergency.collection.distinct("emergency_type")
         return Response({"types" : types},status=Status.OK)
 
-class TeamStatusView(APIView):
+class AssistView(APIView):
+    permission_classes=[IsAuthenticated]
     
-    def post(self, request, alert):
+    def post(self, request):
         data = request.data
-        data["id"] = alert
         serializer = TeamStatusSerializer(data=data, many=False)
         if serializer.is_valid():
-            serializer.update_status(data = serializer.validated_data)
+            serializer.validated_data['user_id'] =request.user.id 
+            serializer.set_status(data = serializer.validated_data)
             layer = get_channel_layer()
             async_to_sync(layer.group_send)(
                 "emergency_alerts",
                 {
-                    "type" : "alert_handler",
+                    "type" : "get_alerts",
                     "update" : "Team Status Update"
                 }
             )
             return Response(status=Status.OK)
         else:
             return Response(serializer.errors,status=Status.BAD_REQUEST)
+        
