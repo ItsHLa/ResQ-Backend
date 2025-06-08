@@ -32,9 +32,13 @@ else:
 
 ALLOWED_HOSTS = [
     'localhost', '127.0.0.1',
-    '.ngrok-free.app', 'resqserver.up.railway.app']
+    'resq-zqbn.onrender.com',
+    '.ngrok-free.app', 
+    'resqserver.up.railway.app']
 
-CSRF_TRUSTED_ORIGINS = ['https://resqserver.up.railway.app']
+CSRF_TRUSTED_ORIGINS = [
+    ''https://resq-zqbn.onrender.com',',
+    'https://resqserver.up.railway.app']
 
 
 # Application definition
