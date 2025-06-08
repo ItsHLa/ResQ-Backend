@@ -121,11 +121,11 @@ if ENVIRONMENT == 'production':
     DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv("POSTGRESQL_ADDON_DB"),  # اسم قاعدة البيانات
-        'USER': os.getenv("POSTGRESQL_ADDON_USER"),  # اسم المستخدم
-        'PASSWORD': os.getenv("POSTGRESQL_ADDON_PASSWORD"),  # كلمة المرور
+        'NAME': os.getenv("POSTGRESQL_ADDON_DB"),  
+        'USER': os.getenv("POSTGRESQL_ADDON_USER"),  
+        'PASSWORD': os.getenv("POSTGRESQL_ADDON_PASSWORD"),  
         'HOST': os.getenv("POSTGRESQL_ADDON_HOST"),  
-        'PORT': os.getenv("POSTGRESQL_ADDON_PORT"),  # البورت
+        'PORT': os.getenv("POSTGRESQL_ADDON_PORT"),  
         'OPTIONS': {
             'sslmode': 'require', 
         },
@@ -139,7 +139,7 @@ else:
 
 # SETUP CHANNELS HOST
 
-if ENVIRONMENT == "development":
+if ENVIRONMENT == "production":
     REDIS_URL= env('REDIS_URL')
 else:
     REDIS_URL = 'redis://localhost:6379/0'
