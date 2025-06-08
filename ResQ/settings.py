@@ -115,12 +115,18 @@ DATABASES = {
 
 if ENVIRONMENT == 'production':
     DATABASES = {
-        'default': dj_database_url.config(
-        default=os.getenv('POSTGRES_URL'),
-        conn_max_age=600,
-        conn_health_checks=True,
-        ssl_require=True
-    )}
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.getenv("POSTGRESQL_ADDON_DB"),  # اسم قاعدة البيانات
+        'USER': os.getenv("POSTGRESQL_ADDON_USER"),  # اسم المستخدم
+        'PASSWORD': os.getenv("POSTGRESQL_ADDON_PASSWORD"),  # كلمة المرور
+        'HOST': os.getenv("POSTGRESQL_ADDON_HOST"),  
+        'PORT': os.getenv("POSTGRESQL_ADDON_PORT"),  # البورت
+        'OPTIONS': {
+            'sslmode': 'require', 
+        },
+    }
+}
     
 if ENVIRONMENT == "production":
     MONGO_URI = os.getenv('MONGO_URL')
@@ -129,7 +135,7 @@ else:
 
 # SETUP CHANNELS HOST
 
-if ENVIRONMENT == "production":
+if ENVIRONMENT == "development":
     REDIS_URL= env('REDIS_URL')
 else:
     REDIS_URL = 'redis://localhost:6379/0'
@@ -236,11 +242,11 @@ CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
 
 
-STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')  # مجلد تجميع الملفات الثابتة
-STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'static'),  
-]
+# STATIC_URL = '/static/'
+# STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')  # مجلد تجميع الملفات الثابتة
+# STATICFILES_DIRS = [
+#     os.path.join(BASE_DIR, 'static'),  
+# ]
 
 
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'

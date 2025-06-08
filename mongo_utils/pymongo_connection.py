@@ -1,5 +1,6 @@
 import logging
 from pymongo import MongoClient
+from pymongo.server_api import ServerApi
 from django.conf import settings
 
 logging.getLogger("pymongo").setLevel(logging.WARNING)
@@ -10,7 +11,9 @@ class MongoDBConnection:
     @classmethod
     def get_client(cls, encrypt = False):
         if cls._client is None:
-            cls._client = MongoClient(settings.MONGO_URI)
+            cls._client = MongoClient(
+                settings.MONGO_URI,
+                server_api=ServerApi('1'))
         return cls._client
 
     @classmethod
