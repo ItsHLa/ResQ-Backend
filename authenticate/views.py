@@ -127,5 +127,5 @@ class PasswordResetConfirmView(APIView):
         if succes:
             return Response({"msg": "Password reset successful"}, status=Status.OK)
         else:               
-                return Response({"error": "Something went wrong"}, status=Status.OK)
+            return Response({"error": "Something went wrong"}, status=Status.BAD_REQUEST)
             

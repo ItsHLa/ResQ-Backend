@@ -18,11 +18,12 @@ class OTPManager(models.Manager):
         otp = OTP.objects.filter(email=email,purpose =purpose).order_by("-created").first()
         if otp.is_expired():
             otp.delete()
-            return False, {'error' : "Your otp is expired"}
+            return False, {'error' : "Your OTP is expired"}
         if not otp.is_correct(code):
-            return False, {'error' : "Your otp is incorrect"}
+            return False, {'error' : "Your OTP is incorrect"}
         otp.delete()
-        return True, {"meg" : "success"}
+        # OTP.objects.filter(email=email,purpose =purpose).delete()
+        return True, {"msg" : "success"}
     
        
 
