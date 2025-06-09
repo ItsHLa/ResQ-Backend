@@ -39,6 +39,9 @@ ALLOWED_HOSTS = [
 CSRF_TRUSTED_ORIGINS = [
     'https://resq-zqbn.onrender.com',
     'https://resqserver.up.railway.app']
+CSRF_TRUSTED_ORIGINS = [
+    'https://resq-zqbn.onrender.com',
+    'https://resqserver.up.railway.app']
 
 
 # Application definition
@@ -246,6 +249,11 @@ CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
 
 
+# STATIC_URL = '/static/'
+# STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')  # مجلد تجميع الملفات الثابتة
+# STATICFILES_DIRS = [
+#     os.path.join(BASE_DIR, 'static'),  
+# ]
 # STATIC_URL = '/static/'
 # STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')  # مجلد تجميع الملفات الثابتة
 # STATICFILES_DIRS = [
