@@ -39,9 +39,7 @@ ALLOWED_HOSTS = [
 CSRF_TRUSTED_ORIGINS = [
     'https://resq-zqbn.onrender.com',
     'https://resqserver.up.railway.app']
-CSRF_TRUSTED_ORIGINS = [
-    'https://resq-zqbn.onrender.com',
-    'https://resqserver.up.railway.app']
+
 
 
 # Application definition
