@@ -19,7 +19,7 @@ class ProfileManager(PyMongoManager):
 
         result = next(self.aggregate(pipeline), None)
         skills = result["skill_types"] if result else []
-        return skills
+        return list(skills)
     
 profiles = ProfileManager(collection_name="profiles")
 
