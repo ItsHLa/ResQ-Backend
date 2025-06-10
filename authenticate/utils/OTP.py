@@ -14,7 +14,7 @@ User = settings.AUTH_USER_MODEL
 class OTPManager(models.Manager):
     
     
-    def verify_otp (self, email, purpose, code):
+    def verify(self, email, purpose, code):
         otp = OTP.objects.filter(email=email,purpose =purpose).order_by("-created").first()
         if otp.is_expired():
             otp.delete()

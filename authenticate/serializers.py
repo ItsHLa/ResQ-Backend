@@ -45,7 +45,7 @@ class SignUpSerializer(ModelBaseEncryptedSerializer):
         
     def verify_otp (self, email, code):
         
-        verify,msg=OTPManager.verify_otp(email=email,code=code,purpose="signup")
+        verify,msg = OTP.objects.verify(email=email,code=code,purpose="signup")
         if not verify:
             raise serializers.ValidationError({'error' : msg})
         else:
@@ -161,7 +161,7 @@ class PasswordResetConfirmSerializer(SerializerBaseEncryptedSerializer):
     def reset_password(self,  validated_data):
         email = validated_data["email"]
         print(email)
-        valid, msg = OTP.objects.verify_otp(
+        valid, msg = OTP.objects.verify(
             email = email,
             purpose = "reset",
             code = validated_data["otp"])
