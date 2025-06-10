@@ -3,7 +3,7 @@ from django.utils import timezone
 from rest_framework import serializers
 from django.utils.translation import gettext_lazy as _
 from authenticate.models import User
-from authenticate.utils.OTP import OTP
+from authenticate.utils.OTP import OTP, OTPManager
 from authenticate.utils.password_history import PasswordManager
 from authenticate.utils.role import Role
 from utils.encryption_serializer import ModelBaseEncryptedSerializer, SerializerBaseEncryptedSerializer
@@ -44,14 +44,13 @@ class SignUpSerializer(ModelBaseEncryptedSerializer):
         return True
         
     def verify_otp (self, email, code):
-        otp = OTP.objects.get(email = email)
-        if otp.is_expired():
-            otp.delete()
-            raise serializers.ValidationError({'error' : "Your otp is expired"})
-        if not otp.is_correct(code):
-            raise serializers.ValidationError({'error' : "Your otp is incorrect"})
-        otp.delete()
-        return True
+        
+        verify,msg=OTPManager.verify_otp(email=email,code=code,purpose="signup")
+        if not verify:
+            raise serializers.ValidationError({'error' : msg})
+        else:
+            return verify
+        
  
     def create(self, validated_data):
         role = validated_data.pop('role')
