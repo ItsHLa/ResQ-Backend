@@ -32,7 +32,6 @@ class ProfileSerializer(SerializerBaseEncryptedSerializer):
     
     ###ERROR HERE
     def get_user(self, obj):
-        print(obj)
         try:
             user = User.objects.get(id=obj['user_id'])
             return UserInfoSerializer(user).data
@@ -54,8 +53,8 @@ class ProfilePhotoSerializer(serializers.Serializer):
         return profile
         
 class EmergencyInfoSerializer(SerializerBaseEncryptedSerializer):
-    skills = serializers.ListField(child = serializers.DictField())
-    national_id = serializers.CharField(required = False)
+    skills = serializers.ListField()
+
     
     def update(self, instance, validated_data, **kwarg):
         profiles.update(
@@ -64,5 +63,10 @@ class EmergencyInfoSerializer(SerializerBaseEncryptedSerializer):
         )
         instance.update(validated_data)
         return instance
-    
+
+class GetTeamSkillsSerializer(SerializerBaseEncryptedSerializer):
+    id = ObjectIdField(source="_id", required=False)
+    team_name = serializers.CharField()
+    core_function = serializers.CharField()
+
 # choices=["First Responders", "Medical Team", "Logistics Team", "Communication Team", "Engineering Team", "Community Outreach", ]

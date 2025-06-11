@@ -97,7 +97,7 @@ def get_alerts_background_task(user_id, coordinates):
     # profile = profiles.find_one(query = {"user_id" : user_id},projection={"skills" : 1})
     
     # skills = [skill["type"] for skill in profile["skills"]]
-    
+    print(skills)
     alerts= resqAlerts.get_nearby_alerts(coordinates = coordinates,skills=skills)
     
     serializer = GetLocationSeriaizer(alerts, many=True)

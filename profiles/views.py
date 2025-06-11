@@ -3,7 +3,7 @@ from authenticate.utils.permissions import IsEmergencyUser
 from utils.status import Status
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
-from .models import profiles
+from .models import profiles,resqTeams
 from .serializer import *
 
 class ProfileDetailsView(APIView):
@@ -83,8 +83,14 @@ class UserInfoView(APIView):
         return Response(serializer.errors, status=Status.BAD_REQUEST)
 
 
-class EmergencyInfoView(APIView):
+class TeamSkillsView(APIView):
     permission_classes = [IsAuthenticated , IsEmergencyUser]
+    def get(self, request):
+        teams = resqTeams.find({})
+        serializer = GetTeamSkillsSerializer(teams,many=True)
+        return Response(serializer.data, status=Status.OK)
+        
+        
     def put(self, request, *args, **kwargs):
       data = request.data  
       user = request.user
@@ -94,5 +100,7 @@ class EmergencyInfoView(APIView):
       serializer = EmergencyInfoSerializer(instance= profile,data =data)
       if serializer.is_valid():
           serializer.save()
-          return Response(status=Status.OK)
+          return Response({"status":"success"},status=Status.OK)
       return Response(serializer.errors,status=Status.BAD_REQUEST)
+  
+  
