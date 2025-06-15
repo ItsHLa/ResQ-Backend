@@ -5,10 +5,6 @@ from django.dispatch import receiver
 import random
 from django.db import models
 
-from utils.encryption_helper import EncryptorHelper
-
-# from utils.sending_email_service import OTPService
-
 User = settings.AUTH_USER_MODEL
 
 class OTPManager(models.Manager):
@@ -16,13 +12,16 @@ class OTPManager(models.Manager):
     
     def verify(self, email, purpose, code):
         otp = OTP.objects.filter(email=email,purpose =purpose).order_by("-created").first()
+        if not otp:
+            return False,{'error' : "OTP not Found, Check Your Email if Correct"}
         if otp.is_expired():
             otp.delete()
             return False, {'error' : "Your OTP is expired"}
         if not otp.is_correct(code):
             return False, {'error' : "Your OTP is incorrect"}
         otp.delete()
-        # OTP.objects.filter(email=email,purpose =purpose).delete()
+        # Delete All Expired OTP and Unverified
+        OTP.objects.filter(email=email,purpose =purpose).delete()
         return True, {"msg" : "success"}
     
        

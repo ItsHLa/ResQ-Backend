@@ -36,6 +36,16 @@ class SignUpSerializer(ModelBaseEncryptedSerializer):
         model = User
         fields = ("first_name","last_name","username", "email", "phone_number", "password" , "otp")
     
+    def validate_data(self, data):
+        if User.objects.filter(email = data["email"]).exists():
+            raise serializers.ValidationError(
+              {"error" : "User with this email already Exsist"}  
+            )
+        if User.objects.filter(phone_number = data["phone_number"]).exists():
+            raise serializers.ValidationError(
+              {"error" : "User with this phone number already Exsist"}  
+            )
+        return True
     def validate_user_password(self, password : str):
         
         if not PasswordManager.validate_new_password(password):
@@ -47,7 +57,7 @@ class SignUpSerializer(ModelBaseEncryptedSerializer):
         
         verify,msg = OTP.objects.verify(email=email,code=code,purpose="signup")
         if not verify:
-            raise serializers.ValidationError({'error' : msg})
+            raise serializers.ValidationError(msg)
         else:
             return verify
         
