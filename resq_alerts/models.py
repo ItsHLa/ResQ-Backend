@@ -42,14 +42,15 @@ class AlertManager(PyMongoManager):
     
     def update_team_status(self, data):
         action=TeamStatus[data["status"].upper().replace(" ","_")]
-        query , updated_data=None,None
+        query , updated_data, upsert=None,None,True
         if(action ==TeamStatus.AREA_HANDLED):
             query , updated_data = self._mark_as_handled(data)
         if(action ==TeamStatus.ASSISTANCE_REQUIRED):
             query , updated_data = self._request_assistance(data)
         if(action ==TeamStatus.ON_SITE):
             query , updated_data = self._add_team_member(data)
-        return self.update(query,updated_data)
+            upsert = False
+        return self.update(query,updated_data,upsert)
     
     def _add_team_member(self, data):
         skills = profiles.get_skills(data["user_id"])
