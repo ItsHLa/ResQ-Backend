@@ -25,14 +25,14 @@ class AssistView(APIView):
         if serializer.is_valid():
             serializer.validated_data['user_id'] =request.user.id 
             serializer.set_status(data = serializer.validated_data)
-            # layer = get_channel_layer()
-            # async_to_sync(layer.group_send)(
-            #     "emergency_alerts",
-            #     {
-            #         "type" : "get_alerts",
-            #         "update" : "Team Status Update"
-            #     }
-            # )
+            layer = get_channel_layer()
+            async_to_sync(layer.group_send)(
+                "emergency_alerts",
+                {
+                    "type" : "get_alerts",
+                    "data" : "Team Status Update"
+                }
+            )
             return Response(status=Status.OK)
         else:
             return Response(serializer.errors,status=Status.BAD_REQUEST)
