@@ -13,9 +13,6 @@ class SuggestPlaces:
         self.start = start
         self.end = end
         
-        
-    
-
     async def get_route(self, session, goal):
         
         url = f"https://graphhopper.com/api/1/route?point={self.start["lat"]},{self.start["lon"]}&point={goal["lat"]},{goal["lon"]}&key={self._APIKEY}"

@@ -46,5 +46,5 @@ class SuggestClosestRouteView(APIView):
                 start=start,
                 end=end)
             path = asyncio.run(finder.find_path_async()) 
-            return Response(path,status=Status.OK)
+            return Response(path[0],status=Status.OK)
         return Response(serializer.errors,status=Status.BAD_REQUEST)
