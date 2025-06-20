@@ -16,8 +16,8 @@ class ProfileSerializer(SerializerBaseEncryptedSerializer):
     blood_type = serializers.CharField(required=False)
     chronic_diseases = serializers.ListField(required=False)
     chronic_medications = serializers.ListField(required=False)
-    skills = serializers.ListField(required=False,child = serializers.DictField())
-    national_id = serializers.CharField(required = False)
+    skills = serializers.ListField(required=False)
+   
         
     def update_profile(self, user, validated_data, **kwarg):
         profile = profiles.update(
@@ -30,7 +30,7 @@ class ProfileSerializer(SerializerBaseEncryptedSerializer):
         return profile
     
     
-    ###ERROR HERE
+    
     def get_user(self, obj):
         try:
             user = User.objects.get(id=obj['user_id'])
