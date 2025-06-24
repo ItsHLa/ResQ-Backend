@@ -38,14 +38,16 @@ class GetLocationSeriaizer(SerializerBaseEncryptedSerializer):
     damaged_users = serializers.IntegerField()
     
     def get_danger_level(self,obj):
-        rounded = round(obj["avg_danger"])
-        categories = {
-        0:"Safe",
-        1: "Low",
-        
-        2: "Moderate",
-        3: "Critical"}
-        return categories.get(rounded,"UnKnown")
+        avg = obj["avg_danger"]
+        if avg == 0:
+            return "Safe"
+        elif 0 < avg <= 1.5:
+            return "Low"
+        elif 1.5 < avg <= 2.5:
+            return "Moderate"
+        else:
+            return "Critical"
+
     
     def get_team_status(self,obj):
         return TeamStatus(obj["status"]).name.replace("_", " ").title()
