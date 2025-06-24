@@ -33,7 +33,7 @@ class AssistView(APIView):
                     "data" : "Team Status Update"
                 }
             )
-            return Response(status=Status.OK)
+            return Response({"status" : "success"},status=Status.OK)
         else:
             return Response(serializer.errors,status=Status.BAD_REQUEST)
         

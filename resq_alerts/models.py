@@ -90,7 +90,7 @@ class AlertManager(PyMongoManager):
                     "coordinates": coordinates
                 },
                 "distanceField": "distance",  
-                # "maxDistance": max_distance,  
+                "maxDistance": max_distance,  
                 "spherical": True,
                 "key" : "location.coordinates"  ,
                 "query": {"tags": {"$in": skills}}
@@ -106,8 +106,8 @@ class AlertManager(PyMongoManager):
         },
         {
             "$sort": {
-                "distance": 1,
                 "avg_danger": -1,
+                "distance": 1,
                 "count": -1,
                 "status": -1,
                 "member_count": 1
