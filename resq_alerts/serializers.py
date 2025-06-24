@@ -40,10 +40,11 @@ class GetLocationSeriaizer(SerializerBaseEncryptedSerializer):
     def get_danger_level(self,obj):
         rounded = round(obj["avg_danger"])
         categories = {
-        1: "safe",
-        2: "low",
-        3: "moderate",
-        4: "critical"}
+        0:"Safe",
+        1: "Low",
+        
+        2: "Moderate",
+        3: "Critical"}
         return categories.get(rounded,"UnKnown")
     
     def get_team_status(self,obj):
