@@ -36,17 +36,19 @@ class GetLocationSeriaizer(SerializerBaseEncryptedSerializer):
     team_status = serializers.SerializerMethodField()
     tags = serializers.ListField()
     damaged_users = serializers.IntegerField()
-    
+    updated_at = serializers.DateTimeField()
     def get_danger_level(self,obj):
-        avg = obj["avg_danger"]
-        if avg == 0:
+        status = obj["status"]
+        if status == 0:
             return "Safe"
-        elif 0 < avg <= 1.5:
-            return "Low"
-        elif 1.5 < avg <= 2.5:
-            return "Moderate"
         else:
-            return "Critical"
+            avg = obj["avg_danger"]
+            if  avg <= 1.5:
+                return "Low"
+            elif 1.5 < avg <= 2.5:
+                return "Moderate"
+            else:
+                return "Critical"
 
     
     def get_team_status(self,obj):
@@ -57,8 +59,8 @@ class GetLocationSeriaizer(SerializerBaseEncryptedSerializer):
         distance = obj["distance"]
         return {
             "id" : str(location["_id"]),
-            "lat" : location["coordinates"][1],
-            "lon" : location["coordinates"][0],
+            "lat" : location["coordinates"][0],
+            "lon" : location["coordinates"][1],
             "address" : location["display_name"],
             "distance" : distance
         }

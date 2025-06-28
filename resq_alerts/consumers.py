@@ -12,7 +12,7 @@ class UserAlert(AsyncWebsocketConsumer):
         user = self.scope["user"]
         query_string = self.scope["query_string"].decode()
         params = parse_qs(query_string)
-        anonymous = params.get("anonymous",False)
+        anonymous = params.get("anonymous",0)
         
         if not user.is_authenticated:
             await self.close(code=403)
@@ -30,7 +30,7 @@ class UserAlert(AsyncWebsocketConsumer):
         
         await self.accept()
         
-    async def disconnect(self, code):
+    async def disconnect(self, close_code):
         await self.channel_layer.group_discard(
             "user_alerts",
             self.channel_name
@@ -103,23 +103,32 @@ class EmergencyAlert(AsyncWebsocketConsumer):
         if hasattr(self, 'coordinate') and success:
             get_alerts_background_task.delay(self.user, self.coordinate)
         else:
-            self.send(text_data=json.dump({"data" : "error"}))
+           await self.send(text_data=json.dump({"data" : "error"}))
     
     async def send_locations_to_ws(self, event):
         await self.send(text_data=json.dumps({
             "locations": event["locations"],
             "status": "Location Fetched"
         }))
+        
+    async def send_notification(self, event):
+        await self.send(
+            text_data=json.dumps(event)
+        )
+    
     
     async def receive(self, text_data=None, bytes_data=None):
         try:
             data = json.loads(text_data)
-            
             if data.get("type") == "get_alerts":
                 success = await self.get_location(data)
                 if success and hasattr(self, 'coordinate'):
                     self.coordinate = [self.coordinate["lat"], self.coordinate["lon"]]
                     get_alerts_background_task.delay(self.user, self.coordinate)
+            if data.get("type") == "notification":
+                await self.send_notification(data["data"])
+                
+                
                     
         except json.JSONDecodeError:
             await self.send(json.dumps({
@@ -130,3 +139,4 @@ class EmergencyAlert(AsyncWebsocketConsumer):
                 "error": "Server Error",
                 "details": str(e)
             }))
+            

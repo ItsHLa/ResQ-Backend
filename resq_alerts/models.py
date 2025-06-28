@@ -122,7 +122,8 @@ class AlertManager(PyMongoManager):
                 "avg_danger": 1,
                 "team":1,
                 "damaged_users": {"$size": "$info"},
-                "tags": 1
+                "tags": 1,
+                "updated_at":1
             }
         }
     ]

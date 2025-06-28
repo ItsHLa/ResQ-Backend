@@ -79,24 +79,22 @@ def reverse_geocode_task(data, user):
     else:
         return serializer.errors
             
-@shared_task
-def usgs_alerts():
-    fetcher = SyriaEarthquakeFetcher(days_back=3, min_magnitude=4)
-    earthquakes = fetcher.fetch()
-    if earthquakes :
-        status = FireBase.send_notification_all_users(
-            topic="alert",
-            title="⚠️ Earthquake Alert ",
-            body="We just detected shaking near your area. Confirm Your Status NOW")
-        if status :
-                return earthquakes
+# @shared_task
+# def usgs_alerts():
+#     fetcher = SyriaEarthquakeFetcher(days_back=3, min_magnitude=4)
+#     earthquakes = fetcher.fetch()
+#     if earthquakes :      
+#         status = FireBase.send_notification_all_users(
+#             topic="alert",
+#             title="⚠️ Earthquake Alert ",
+#             body="We just detected shaking near your area. Confirm Your Status NOW")
+#         if status :
+#                 return earthquakes
        
 @shared_task
 def get_alerts_background_task(user_id, coordinates):
     skills = profiles.get_skills(user_id)
-    # profile = profiles.find_one(query = {"user_id" : user_id},projection={"skills" : 1})
-    
-    # skills = [skill["type"] for skill in profile["skills"]]
+
     print(skills)
     alerts= resqAlerts.get_nearby_alerts(coordinates = coordinates,skills=skills)
     
