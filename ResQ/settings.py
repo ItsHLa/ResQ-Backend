@@ -286,7 +286,7 @@ CRED = credentials.Certificate({
 CELERY_BEAT_SCHEDULE = {
     'example-task': {
         'task': 'resq_notification.tasks.usgs_alerts',
-        'schedule': crontab(minute=0, hour=0),  # Runs daily at midnight
+        'schedule': 60.0,  # Runs daily at midnight
     },
 }
 
