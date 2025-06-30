@@ -104,3 +104,50 @@ class TeamSkillsView(APIView):
       return Response(serializer.errors,status=Status.BAD_REQUEST)
   
   
+class CloseCircule(APIView):
+    permission_classes=[IsAuthenticated]
+    
+    def put(self, request):
+        data = request.data
+        user = request.user
+        serializers = ProfileSerializer(data=data)
+        if serializers.is_valid():
+            instance = serializers.add_close_circule(
+                user=user.id,
+                validated_data=serializers.validated_data
+            )
+            serializer = ProfileSerializer(instance, many = False)
+        return Response(serializer.data, status=Status.OK)
+    
+    def get(self, request):
+        user = request.user
+        close_ids = profiles.find_one(
+            query={"user_id" : user.id},
+            projection={"close_circule" : 1}
+        )["close_circule"]
+        print(close_ids)
+        
+        close = profiles.find({
+            "user_id" : {"$in" : close_ids},
+            "is_marked_safe" : True
+        })
+        
+        serializers = ProfileSerializer(close,many=True)
+      
+        return Response(serializers.data,status=Status.OK)
+     
+
+class MarkSafeView(APIView):
+    permission_classes=[IsAuthenticated]
+    
+    def put(self, request):
+        data = request.data
+        user = request.user
+        serializers = ProfileSerializer(data=data)
+        if serializers.is_valid():
+            instance = serializers.mark_safe(
+                user=user.id,
+                validated_data=serializers.validated_data
+            )
+        return Response({"status" : "success"}, status=Status.OK)
+    

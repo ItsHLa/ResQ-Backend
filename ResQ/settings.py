@@ -34,9 +34,11 @@ ALLOWED_HOSTS = [
     'localhost', '127.0.0.1',
     '.ngrok-free.app',
     'resq-zqbn.onrender.com',
+    'https://resq-celery.onrender.com',
     'resqserver.up.railway.app']
 
 CSRF_TRUSTED_ORIGINS = [
+    'https://resq-celery.onrender.com',
     'https://resq-zqbn.onrender.com',
     'https://resqserver.up.railway.app']
 
@@ -67,6 +69,7 @@ INSTALLED_APPS = [
     'resq_maps',
     'resq_aware',
     'resq_alerts',
+    
     
 ]
 
@@ -280,13 +283,19 @@ CRED = credentials.Certificate({
 })
 
 
+# CELERY_BEAT_SCHEDULE = {
+#     'example-task': {
+#         'task': 'resq_notification.tasks.usgs_alerts',
+#         'schedule': crontab(minute=0, hour=0),  # Runs daily at midnight
+#     },
+# }
+
 CELERY_BEAT_SCHEDULE = {
     'example-task': {
-        'task': 'resq_alerts.tasks.usgs_alerts',
-        'schedule': crontab(minute=0, hour=0),  # Runs daily at midnight
+        'task': 'resq_notification.tasks.usgs_alerts',
+        'schedule': 60.0,
     },
 }
-
 
 ## ALL AUTH
 

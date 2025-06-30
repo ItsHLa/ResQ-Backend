@@ -32,7 +32,7 @@ class PyMongoManager:
         return result
 
     def find_one(self, query, projection = None):
-        result=  self.collection.find_one(query)
+        result=  self.collection.find_one(query,projection)
         return result
 
     def aggregate(self, pip):

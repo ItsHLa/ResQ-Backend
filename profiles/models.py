@@ -6,6 +6,17 @@ from mongo_utils.pymongo_manager import PyMongoManager
 
 class ProfileManager(PyMongoManager):
     
+    def add_close_circule(self, user_id, data):
+        return self.update(
+            filter={"user_id" : user_id},
+            updated_data={
+                "$addToSet":{
+                    "close_circule" : {"$each" : data["close_circule"]}
+                }
+            }
+        )
+    
+    
     def get_skills(self,user_id):
         skills = self.find_one(
             query={"user_id" : user_id,},
@@ -20,5 +31,7 @@ def create_profile(sender, created, instance, **kwargs):
         file_url = f"{settings.MEDIA_URL}profile/default_profile.jpg"
         data = {
             "user_id":instance.id,
-            "profile_pictures":[file_url]}
+            "profile_pictures":[file_url],
+            "is_marked_safe" : False,
+            "close_circule" : []}
         profiles.create(data)

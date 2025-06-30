@@ -13,6 +13,7 @@ from channels.routing import ProtocolTypeRouter, URLRouter
 def get_websocket_app():
     from mongo_utils.middleware import JWTAuthMiddleware
     from resq_alerts.a_routing import a_routing
+    # from resq_notification.notification_urls import n_routing
     return JWTAuthMiddleware(URLRouter(a_routing))
 
 application = ProtocolTypeRouter({

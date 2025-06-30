@@ -6,6 +6,7 @@ from mongo_utils.object_id_field import ObjectIdField
 from django.core.files.storage import default_storage
 
 from utils.encryption_helper import EncryptorHelper
+from utils.status import Status
 from .models import  profiles
 from utils.encryption_serializer import SerializerBaseEncryptedSerializer
 
@@ -17,7 +18,10 @@ class ProfileSerializer(SerializerBaseEncryptedSerializer):
     chronic_diseases = serializers.ListField(required=False)
     chronic_medications = serializers.ListField(required=False)
     skills = serializers.ListField(required=False)
-   
+    is_marked_safe = serializers.BooleanField(required=False)
+    close_circule = serializers.ListField(
+        required=False,
+        child = serializers.IntegerField ())
         
     def update_profile(self, user, validated_data, **kwarg):
         profile = profiles.update(
@@ -25,10 +29,26 @@ class ProfileSerializer(SerializerBaseEncryptedSerializer):
             updated_data = {"$set": validated_data})
         
         if not profile :
-            raise serializers.ValidationError({"error": "Profile not found"})
+            raise serializers.ValidationError({"error": "Profile Not Found"},code=Status.NOT_FOUND)
         
         return profile
     
+    def add_close_circule(self, user, validated_data):
+        print(validated_data)
+        profile = profiles.add_close_circule(user_id=user,data=validated_data)
+        if not profile :
+            raise serializers.ValidationError({"error": "Profile Not Found"},code=Status.NOT_FOUND)
+        
+        return profile
+    
+    def mark_safe(self, user, validated_data):
+        profile = profiles.update(
+            filter = {"user_id": user},
+            updated_data = {"$set": validated_data})
+        if not profile :
+            raise serializers.ValidationError({"error": "Profile Not Found"},code=Status.NOT_FOUND)
+        
+        return profile
     
     
     def get_user(self, obj):
@@ -70,3 +90,5 @@ class GetTeamSkillsSerializer(SerializerBaseEncryptedSerializer):
     core_function = serializers.CharField()
 
 # choices=["First Responders", "Medical Team", "Logistics Team", "Communication Team", "Engineering Team", "Community Outreach", ]
+
+
