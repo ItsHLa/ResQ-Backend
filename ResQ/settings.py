@@ -34,7 +34,7 @@ ALLOWED_HOSTS = [
     'localhost', '127.0.0.1',
     '.ngrok-free.app',
     'resq-zqbn.onrender.com',
-    'https://resq-celery.onrender.com',
+    'resq-celery.onrender.com',
     'resqserver.up.railway.app']
 
 CSRF_TRUSTED_ORIGINS = [
