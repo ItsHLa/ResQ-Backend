@@ -23,7 +23,7 @@ from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync 
 
 @shared_task
-def reverse_geocode_task(data, user):
+def create_report(data, user):
     key = f"{data["lat"]}_{data["lon"]}"
     cache_key = cache.get(key)
     place = None
@@ -51,8 +51,8 @@ def reverse_geocode_task(data, user):
     emergencies = resqEmergency.get_emergency_type(data)
     if emergencies:
         print("Emergency Found")
-    
-    
+        
+        
     info = {
     "user": user,
     "emergency_type": emergencies.get("emergency_types", []),
@@ -79,17 +79,17 @@ def reverse_geocode_task(data, user):
     else:
         return serializer.errors
             
-# @shared_task
-# def usgs_alerts():
-#     fetcher = SyriaEarthquakeFetcher(days_back=3, min_magnitude=4)
-#     earthquakes = fetcher.fetch()
-#     if earthquakes :      
-#         status = FireBase.send_notification_all_users(
-#             topic="alert",
-#             title="⚠️ Earthquake Alert ",
-#             body="We just detected shaking near your area. Confirm Your Status NOW")
-#         if status :
-#                 return earthquakes
+@shared_task
+def usgs_alerts():
+    fetcher = SyriaEarthquakeFetcher(days_back=3, min_magnitude=4)
+    earthquakes = fetcher.fetch()
+    if earthquakes :      
+        status = FireBase.send_notification_all_users(
+            topic="alert",
+            title="⚠️ Earthquake Alert ",
+            body="We just detected shaking near your area. Confirm Your Status NOW")
+        if status :
+                return earthquakes
        
 @shared_task
 def get_alerts_background_task(user_id, coordinates):

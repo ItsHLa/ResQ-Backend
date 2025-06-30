@@ -2,7 +2,7 @@ import json
 from urllib.parse import parse_qs
 from channels.generic.websocket import AsyncWebsocketConsumer
 from asgiref.sync import sync_to_async
-from resq_alerts.tasks import get_alerts_background_task,  reverse_geocode_task
+from resq_alerts.tasks import create_report, get_alerts_background_task
 from .serializers import  GetAlertLocationSerializer
 from django.core.cache import cache
 
@@ -10,18 +10,20 @@ from django.core.cache import cache
 class UserAlert(AsyncWebsocketConsumer):
     async def connect(self):
         user = self.scope["user"]
-        query_string = self.scope["query_string"].decode()
-        params = parse_qs(query_string)
-        anonymous = params.get("anonymous",0)
+        # query_string = self.scope["query_string"].decode()
+        # params = parse_qs(query_string)
+        # anonymous = params.get("anonymous",0)
         
         if not user.is_authenticated:
             await self.close(code=403)
             return
         
-        if anonymous:
-            self.user = f"Anonymous{user.id}"
-        else:
-            self.user = user.id
+        self.user = user.id
+        
+        # if anonymous:
+        #     self.user = f"Anonymous{user.id}"
+        # else:
+        #     self.user = user.id
         
         await self.channel_layer.group_add(
             "user_alerts",
@@ -42,7 +44,11 @@ class UserAlert(AsyncWebsocketConsumer):
         serializer = GetAlertLocationSerializer(data=data)
         if serializer.is_valid():
             print(serializer.validated_data)
-            reverse_geocode_task.delay(
+            
+            if data["anonymous"]:
+                self.user = f"Anonymous{self.user.id}"
+        
+            create_report.delay(
                 data=serializer.validated_data,
                 user=self.user)
 

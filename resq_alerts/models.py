@@ -107,10 +107,10 @@ class AlertManager(PyMongoManager):
         {
             "$sort": {
                 "avg_danger": -1,
-                "distance": 1,
-                "count": -1,
                 "status": -1,
-                "member_count": 1
+                "member_count": 1,
+                "count": -1,
+                "distance": 1, 
             }
         },
         {
