@@ -15,7 +15,7 @@ class UserInfoSerializer(ModelBaseEncryptedSerializer):
     ENCRYPTED_FIELDS = ["first_name", "last_name", "email", "phone_number"]
     class Meta :
         model = User
-        fields = ( "first_name", "last_name", "username", "email", "phone_number")
+        fields = ("id", "first_name", "last_name", "username", "email", "phone_number")
         extra_kwargs = {
             "first_name" : {"required" : False},
             "last_name" : {"required" : False},
@@ -76,8 +76,6 @@ class LoginSerializer(SerializerBaseEncryptedSerializer):
     
     
     def password_isvalid(self, user : User, password):
-        print(password)
-        print(PasswordManager.validate_new_password(password))
         if not PasswordManager.validate_new_password(password):
             raise serializers.ValidationError({'error': "Your password must include: at least 8 characters with a mix of uppercase and lowercase letters, numbers, and special symbols"})
         if not user.check_password(password):
@@ -170,7 +168,6 @@ class PasswordResetConfirmSerializer(SerializerBaseEncryptedSerializer):
     
     def reset_password(self,  validated_data):
         email = validated_data["email"]
-        print(email)
         valid, msg = OTP.objects.verify(
             email = email,
             purpose = "reset",

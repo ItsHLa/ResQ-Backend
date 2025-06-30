@@ -8,8 +8,6 @@ class PlacesManager(PyMongoManager):
     
     def get_nearby_places(self, coordinates, place_type=None, max_distance=1000):
         
-        print(coordinates)
-        print(place_type)
         pipeline = [{
             "$geoNear": {
                 "near": {
