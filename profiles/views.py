@@ -5,7 +5,7 @@ from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from .models import profiles,resqTeams
 from .serializer import *
-
+from django.db.models import Q
 class ProfileDetailsView(APIView):
     permission_classes = [IsAuthenticated]
     
@@ -81,7 +81,16 @@ class UserInfoView(APIView):
             return Response(serializer.data, status=Status.OK)
 
         return Response(serializer.errors, status=Status.BAD_REQUEST)
-
+    
+    def get(self, request): 
+        search_query = request.GET.get("q","")
+        users = User.objects.filter(
+            Q(username__icontains=search_query) |
+            Q(first_name__icontains=search_query) |
+            Q(last_name__icontains=search_query)
+        )
+        serializer = UserInfoSerializer(users, many=True)
+        return Response(serializer.data, status=Status.OK)
 
 class TeamSkillsView(APIView):
     permission_classes = [IsAuthenticated , IsEmergencyUser]
@@ -104,7 +113,7 @@ class TeamSkillsView(APIView):
       return Response(serializer.errors,status=Status.BAD_REQUEST)
   
   
-class CloseCircule(APIView):
+class MySafetyView(APIView):
     permission_classes=[IsAuthenticated]
     
     def put(self, request):
@@ -112,7 +121,7 @@ class CloseCircule(APIView):
         user = request.user
         serializers = ProfileSerializer(data=data)
         if serializers.is_valid():
-            instance = serializers.add_close_circule(
+            instance = serializers.add_my_safty(
                 user=user.id,
                 validated_data=serializers.validated_data
             )
@@ -123,8 +132,8 @@ class CloseCircule(APIView):
         user = request.user
         close_ids = profiles.find_one(
             query={"user_id" : user.id},
-            projection={"close_circule" : 1}
-        )["close_circule"]
+            projection={"my_safty" : 1}
+        )["my_safty"]
         print(close_ids)
         
         close = profiles.find({

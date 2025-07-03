@@ -33,9 +33,9 @@ class ProfileSerializer(SerializerBaseEncryptedSerializer):
         
         return profile
     
-    def add_close_circule(self, user, validated_data):
+    def add_my_safty(self, user, validated_data):
         print(validated_data)
-        profile = profiles.add_close_circule(user_id=user,data=validated_data)
+        profile = profiles.add_my_safty(user_id=user,data=validated_data)
         if not profile :
             raise serializers.ValidationError({"error": "Profile Not Found"},code=Status.NOT_FOUND)
         

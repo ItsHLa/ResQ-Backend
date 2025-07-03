@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     'social_django',
     'rest_framework_social_oauth2',
     'django_celery_beat',
+    'django_filters',
     'authenticate',
     'profiles',
     'resq_maps',

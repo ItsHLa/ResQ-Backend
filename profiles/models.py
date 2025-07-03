@@ -6,12 +6,12 @@ from mongo_utils.pymongo_manager import PyMongoManager
 
 class ProfileManager(PyMongoManager):
     
-    def add_close_circule(self, user_id, data):
+    def add_my_safty(self, user_id, data):
         return self.update(
             filter={"user_id" : user_id},
             updated_data={
                 "$addToSet":{
-                    "close_circule" : {"$each" : data["close_circule"]}
+                    "my_safty" : {"$each" : data["my_safty"]}
                 }
             }
         )
@@ -33,5 +33,5 @@ def create_profile(sender, created, instance, **kwargs):
             "user_id":instance.id,
             "profile_pictures":[file_url],
             "is_marked_safe" : False,
-            "close_circule" : []}
+            "my_safty" : []}
         profiles.create(data)
