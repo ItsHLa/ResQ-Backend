@@ -1,13 +1,7 @@
-import json
 import logging
-from typing import Dict
-
 from bson import ObjectId
-import numpy as np
-
+from resq_alerts.serializers.alert_serializers import AlertSerializer
 from utils.firebase import FireBase
-
-
 from utils.open_street_api import NominatimReverse
 from utils.usgs_helper import SyriaEarthquakeFetcher
 from profiles.models import profiles
@@ -18,35 +12,49 @@ logger = logging.getLogger("celery")
 from celery import shared_task
 from django.core.cache import cache
 
-from resq_alerts.serializers import GetLocationSeriaizer, LocationSerializer
+from resq_alerts.serializers import  LocationSerializer
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync 
 
 @shared_task
 def create_report(data, user):
-    key = f"{data["lat"]}_{data["lon"]}"
+    lat=round(data.pop("lat"),7) 
+    lon= round(data.pop("lon"),7)
+
+    key = f"{lat}_{lon}"
     cache_key = cache.get(key)
     place = None
-    location = {
-        "lat" : data.pop("lat"),
-        "lon" : data.pop("lon"),
-    }
-    print(location)
+    id = None
+    
     if cache_key:
         print("place found cache")
+        id = cache_key
         place = resqPlaces.find_one({"_id" : ObjectId(cache_key)})
     else:
+            print({
+                "lat":f"{lat}",
+                "lon":f"{lon}"
+            })
             # Try to find existing place
-            place = resqPlaces.find_one(query=location)
+            place = resqPlaces.find_one(query={
+                "lat":f"{lat}",
+                "lon":f"{lon}"
+            })
             if place:
                 print("FOUND DB")
-                cache.set(key, str(place["_id"]), timeout=86400)
+                id = str(place["_id"])
+                cache.set(key, id, timeout=86400)
             else:
                 print("NOT FOUND DB")
-                response = NominatimReverse.get_response(33.5138, 36.2765)
+                response = NominatimReverse.get_response(lat, lon)
+                print(response)
                 if response:
-                    id = resqPlaces.create(response)
-                    cache.set(key, str(id), timeout=86400)
+                    response["coordinates"] = [float(response["lat"]),float(response["lon"])]
+                    result = resqPlaces.create(response)
+                    print(result.inserted_id)
+                    place = resqPlaces.find_one({"_id" : result.inserted_id})
+                    id = str(result.inserted_id)
+                    cache.set(key, id, timeout=86400)
                     
     emergencies = resqEmergency.get_emergency_type(data)
     if emergencies:
@@ -56,19 +64,17 @@ def create_report(data, user):
     info = {
     "user": user,
     "emergency_type": emergencies.get("emergency_types", []),
-    "danger_level": emergencies.get("danger_level", 0),
-    "tags": emergencies.get("tags", []),
-    "location": {
-        "id": str(place["_id"]),
-        "coordinates": place["location"]["coordinates"],
-        "display_name": place["display_name"]
-    }}
+    "total_danger": emergencies.get("danger_level", 0),
+    "tags": emergencies.get("tags", [])
+    }
     
-     
-    print(info)
-    serializer = LocationSerializer(data=info)
+    serializer = AlertSerializer(data=info)
     if serializer.is_valid():
-        print(serializer.validated_data)
+        serializer.validated_data["location"] = {
+        "_id": ObjectId(id),
+        'coordinates': place["coordinates"],
+        'display_name': place["display_name"]
+    }
         serializer.save() 
         layer = get_channel_layer()
         async_to_sync(layer.group_send)(
@@ -98,7 +104,7 @@ def get_alerts_background_task(user_id, coordinates):
     print(skills)
     alerts= resqAlerts.get_nearby_alerts(coordinates = coordinates,skills=skills)
     
-    serializer = GetLocationSeriaizer(alerts, many=True)
+    serializer = LocationSerializer(alerts, many=True)
     
     layer = get_channel_layer()    
     async_to_sync(layer.group_send)("emergency_alerts",{

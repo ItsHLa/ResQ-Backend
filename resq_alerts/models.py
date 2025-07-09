@@ -18,13 +18,21 @@ class TeamStatus(Enum):
 
 class AlertManager(PyMongoManager):
     
+    def get_alert_info(self, id):
+        return self.collection.find_one({"_id" : ObjectId(id)},{
+            "id" :1,
+            "info" :1,
+            "num_members" :1,
+            "team" : 1
+        })
+    
     def create_alert(self, data):  
         current_time = datetime.now() 
         update = {
                 "$inc" : {
-                    "count" : 1,
-                    "danger_total": data["danger_level"]},
-                "$addToSet" :{
+                    "total_count" : 1,
+                    "total_danger": data["total_danger"]},
+                "$push" :{
                     "tags" :{ "$each": data["tags"] },
                     "info": {  
                         "user": data["user"],
@@ -32,11 +40,12 @@ class AlertManager(PyMongoManager):
                         "sent_at":current_time }},
                 "$set" :{"updated_at" : current_time},
                 "$setOnInsert" : {
+                    "location" : data["location"],
                     "num_members":len(data["tags"])*5,
                     "team": [],
                     "status" : TeamStatus.NO_TEAM_ON_SITE.code}}
         return self.update(
-            filter = {"location" : data["location"]},
+            filter = {"location._id" : data["location"]["_id"]},
             updated_data = update,
             upsert=True)
     
@@ -56,12 +65,12 @@ class AlertManager(PyMongoManager):
         skills = profiles.get_skills(data["user_id"])
         query= {
                "_id":ObjectId(data["id"]),
-               "team.user_id": {"$ne":data["user_id"]},
+               "team.user": {"$ne":data["user"]},
                "$expr":{"$lt":[{"$size":"$team"},"$num_members"]}}
         data= {"$set" : {"status" :TeamStatus.ON_SITE.code},
                 "$addToSet" : {
                    "team":
-                       {"user_id":data["user_id"],
+                       {"user":data["user"],
                         "role":skills,
                         "joined_at": datetime.now()}}}
         return query,data
@@ -78,10 +87,13 @@ class AlertManager(PyMongoManager):
     def _mark_as_handled(self, data):
         print(data)
         query = {"_id" : ObjectId(data["id"])}
-        data = {"$set":{"status":TeamStatus.AREA_HANDLED.code}}
+        data = {"$set":{
+            "total_danger":0,
+            "total_count" : 0,
+            "status":TeamStatus.AREA_HANDLED.code}}
         return query,data
         
-    def get_nearby_alerts(self, skills, coordinates, max_distance=1000, limit=50):
+    def get_nearby_alerts(self, skills, coordinates, max_distance=5000, limit=50):
         pipeline = [
             {
             "$geoNear": {
@@ -98,16 +110,27 @@ class AlertManager(PyMongoManager):
         }, 
         {
             "$addFields": {
-                "avg_danger": {
-                    "$ifNull": [{"$divide": ["$danger_total", "$count"]}, 0]
-                },
-                "member_count":{"$size":"$team"}
-            }
+    "avg_danger": {
+      "$cond": {
+        "if": {
+          "$or": [
+            {"$eq": [{"$ifNull": ["$total_count", 0]}, 0]},
+            {"$eq": [{"$ifNull": ["$total_danger", 0]}, 0]}
+          ]
+        },
+        "then": 0,
+        "else": {
+          "$divide": [
+            {"$ifNull": ["$total_danger", 0]},
+            {"$ifNull": ["$total_count", 1]}  
+          ]
+        }
+      }}}
         },
         {
             "$sort": {
-                "avg_danger": -1,
                 "status": -1,
+                "avg_danger": -1,
                 "member_count": 1,
                 "count": -1,
                 "distance": 1, 
@@ -120,7 +143,6 @@ class AlertManager(PyMongoManager):
                 "distance": 1,
                 "location" :1,
                 "avg_danger": 1,
-                "team":1,
                 "damaged_users": {"$size": "$info"},
                 "tags": 1,
                 "updated_at":1
@@ -135,45 +157,53 @@ class EmergencyTypeManager(PyMongoManager):
     
   def get_emergency_type(self, data):
     pipeline = [
-        {"$match": {"emergency_type": {"$in": data["emergency_type"]}}},
-        {"$group": {
-            "_id": None,
-            "emergency_types": {"$addToSet": "$emergency_type"},
-            "total_danger_sum": {"$sum": "$emergency_code"},  # Renamed for clarity
-            "count": {"$sum": 1},
-            "all_tags": {"$push": "$tags"}
-        }},
-        {"$project": {
-            "emergency_types": 1,
-            "danger_level": {
-                "$cond": [
-                    {"$eq": ["$count", 0]},
-                    0,  # Default value if count is 0
-                    {"$divide": ["$total_danger_sum", "$count"]}
-                ]
-            },
-            "tags": {
-                "$reduce": {
-                    "input": "$all_tags",
-                    "initialValue": [],
-                    "in": {"$setUnion": ["$$value", "$$this"]}
+        {
+            "$match": {
+                "emergency_type": {"$in": data["emergency_type"]}
+            }
+        },
+        {
+            "$group": {
+                "_id": None,  
+                "emergency_types": {"$addToSet": "$emergency_type"},
+                "total_danger": {"$sum": "$emergency_code"},
+                "total_alerts": {"$sum": 1}, 
+                "all_tags": {"$push": "$tags"}
+            }
+        },
+        {
+            "$project": {
+                "emergency_types": 1,
+                "danger_level": {
+                    "$cond": [
+                        {"$eq": ["$total_alerts", 0]},  # تبسيط شرط if
+                        0,
+                        {"$divide": ["$total_danger", "$total_alerts"]}
+                    ]
+                },
+                "tags": {
+                    "$reduce": {
+                        "input": "$all_tags",
+                        "initialValue": [],
+                        "in": {
+                            "$setUnion": ["$$value", "$$this"]  
+                        }
+                    }
                 }
             }
-        }}
+        }
     ]
+
 
     result = next(self.aggregate(pipeline), {
         "emergency_types": [],
         "danger_level": 0,
         "tags": []
     })
-    
-    # Ensure danger_level is never None
-    result["danger_level"] = result.get("danger_level", 0)
+
+    result["danger_level"] = float(result.get("danger_level", 0))
     
     return result
-
-
 
 resqAlerts = AlertManager(collection_name="resq_alerts")
 resqEmergency = EmergencyTypeManager(collection_name="resq_alert_config")
