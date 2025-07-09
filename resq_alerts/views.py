@@ -22,7 +22,7 @@ class AlertDetailsView(APIView):
         data = request.data
         serializer = TeamStatusSerializer(data=data, many=False)
         if serializer.is_valid():
-            serializer.validated_data['user_id'] =request.user.id 
+            serializer.validated_data['user'] =request.user.id 
             serializer.set_status(data = serializer.validated_data)
             layer = get_channel_layer()
             async_to_sync(layer.group_send)(
