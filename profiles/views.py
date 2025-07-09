@@ -140,10 +140,10 @@ class MySafetyView(APIView):
             "user_id" : {"$in" : close_ids},
             "is_marked_safe" : True
         })
-        
-        serializers = ProfileSerializer(close,many=True)
+               
+        serializer = ProfileSerializer(close,many=True)
       
-        return Response(serializers.data,status=Status.OK)
+        return Response(serializer.data,status=Status.OK)
      
 
 class MarkSafeView(APIView):

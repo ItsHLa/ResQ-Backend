@@ -19,7 +19,7 @@ class ProfileSerializer(SerializerBaseEncryptedSerializer):
     chronic_medications = serializers.ListField(required=False)
     skills = serializers.ListField(required=False)
     is_marked_safe = serializers.BooleanField(required=False)
-    close_circule = serializers.ListField(
+    my_safty = serializers.ListField(
         required=False,
         child = serializers.IntegerField ())
         
@@ -49,8 +49,7 @@ class ProfileSerializer(SerializerBaseEncryptedSerializer):
             raise serializers.ValidationError({"error": "Profile Not Found"},code=Status.NOT_FOUND)
         
         return profile
-    
-    
+        
     def get_user(self, obj):
         try:
             user = User.objects.get(id=obj['user_id'])
@@ -91,4 +90,11 @@ class GetTeamSkillsSerializer(SerializerBaseEncryptedSerializer):
 
 # choices=["First Responders", "Medical Team", "Logistics Team", "Communication Team", "Engineering Team", "Community Outreach", ]
 
+class SaftySerializer(serializers.Serializer):
+    
+    profile  = serializers.SerializerMethodField()
+    
+    def get_profile(self, obj):
+        id = obj["my_safty"]
+        return ProfileSerializer()
 
