@@ -62,7 +62,7 @@ class AlertManager(PyMongoManager):
         return self.update(query,updated_data,upsert)
     
     def _add_team_member(self, data):
-        skills = profiles.get_skills(data["user_id"])
+        skills = profiles.get_skills(data["user"])
         query= {
                "_id":ObjectId(data["id"]),
                "team.user": {"$ne":data["user"]},
