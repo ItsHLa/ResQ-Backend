@@ -25,6 +25,7 @@ class ProfileManager(PyMongoManager):
     
 profiles = ProfileManager(collection_name="profiles")
 resqTeams = ProfileManager(collection_name="resq_teams")
+
 @receiver(post_save, sender=User)
 def create_profile(sender, created, instance, **kwargs):
     if created :

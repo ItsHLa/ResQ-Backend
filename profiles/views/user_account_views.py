@@ -1,0 +1,42 @@
+from rest_framework.response import Response
+from authenticate.models import User
+from authenticate.serializers.user_info_serializer import UserInfoSerializer
+from utils.status import Status
+from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticated
+from django.db.models import Q
+
+
+class DeactivateAccountView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def put(self, request, *args, **kwargs):
+        request.user.is_active = False
+        request.user.save()
+        return Response({"message": "Account deactivated successfully"}, status=Status.OK)
+
+class UserInfoView(APIView):
+    permission_classes = [IsAuthenticated]
+    
+    def put(self, request, *args, **kwargs):
+        user = request.user
+        data = request.data
+        serializer = UserInfoSerializer(instance=user, data=data)
+        if serializer.is_valid():
+            if serializer.validate_data(
+                instance=user,
+                validated_data=serializer.validated_data):
+                instance = serializer.save()
+                return Response(serializer.data, status=Status.OK)
+
+        return Response(serializer.errors, status=Status.BAD_REQUEST)
+    
+    def get(self, request): 
+        search_query = request.GET.get("q","")
+        users = User.objects.filter(
+            Q(username__icontains=search_query) |
+            Q(first_name__icontains=search_query) |
+            Q(last_name__icontains=search_query)
+        )
+        serializer = UserInfoSerializer(users, many=True)
+        return Response(serializer.data, status=Status.OK)

@@ -7,7 +7,7 @@ from django.core.files.storage import default_storage
 
 from utils.encryption_helper import EncryptorHelper
 from utils.status import Status
-from .models import  profiles
+from profiles.models import  profiles
 from utils.encryption_serializer import SerializerBaseEncryptedSerializer
 
 class ProfileSerializer(SerializerBaseEncryptedSerializer):
@@ -70,31 +70,4 @@ class ProfilePhotoSerializer(serializers.Serializer):
         if not profile :
             raise serializers.ValidationError({"error": "Profile not found"})
         return profile
-        
-class EmergencyInfoSerializer(SerializerBaseEncryptedSerializer):
-    skills = serializers.ListField()
-
     
-    def update(self, instance, validated_data, **kwarg):
-        profiles.update(
-            filter = {"_id": instance["_id"]},
-            updated_data = {"$set": validated_data}
-        )
-        instance.update(validated_data)
-        return instance
-
-class GetTeamSkillsSerializer(SerializerBaseEncryptedSerializer):
-    id = ObjectIdField(source="_id", required=False)
-    team_name = serializers.CharField()
-    core_function = serializers.CharField()
-
-# choices=["First Responders", "Medical Team", "Logistics Team", "Communication Team", "Engineering Team", "Community Outreach", ]
-
-class SaftySerializer(serializers.Serializer):
-    
-    profile  = serializers.SerializerMethodField()
-    
-    def get_profile(self, obj):
-        id = obj["my_safty"]
-        return ProfileSerializer()
-
