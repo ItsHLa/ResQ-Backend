@@ -1,4 +1,5 @@
-from datetime import timezone
+
+from django.utils import timezone
 from rest_framework import serializers
 from authenticate.utils.OTP import OTP
 from utils.encryption_serializer import SerializerBaseEncryptedSerializer
