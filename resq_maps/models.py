@@ -16,7 +16,7 @@ class PlacesManager(PyMongoManager):
                 },
                 "distanceField": "distance",   
                 "spherical": True, 
-                "key" : "location.coordinates" 
+                "key" : "coordinates" # CHANGE HERE "location.coordinates"
                  
             }
         },
@@ -29,4 +29,4 @@ class PlacesManager(PyMongoManager):
     
     
 resqPlaces = PlacesManager(collection_name="resq_places")
-resqPlaces.create_indexes([("location.coordinates", "2dsphere")])
+resqPlaces.create_indexes([("coordinates", "2dsphere")]) #CHANGE HERE "location.coordinates"

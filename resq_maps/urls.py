@@ -1,10 +1,10 @@
 from django.urls import path
-from . import views
+from .views import *
 
 urlpatterns = [
-    path("path/suggest/", views.SuggestPlacesView.as_view(), name="suggest"),
-    path("types/", views.SuggestPlacesView.as_view(), name="types"),
-    path("path/route/", views.SuggestClosestRouteView.as_view(), name="closest_route"),
+    path("path/suggest/", suggest_places_view.SuggestPlacesView.as_view(), name="suggest"),
+    path("types/", suggest_places_view.SuggestPlacesView.as_view(), name="types"),
+    path("path/route/", suggest_route_view.SuggestClosestRouteView.as_view(), name="closest_route"),
 ]
 
 
