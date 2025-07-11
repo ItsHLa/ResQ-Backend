@@ -3,7 +3,7 @@ from mongo_utils.object_id_field import ObjectIdField
 from utils.encryption_serializer import SerializerBaseEncryptedSerializer
 from .reporter_serializers import ReporterSerializer
 from .team_serializers import TeamSerializer
-from resq_alerts.models import TeamStatus
+from resq_alerts.models.alert_model import TeamStatus
 
 
 class AlertLocationSerializer(serializers.Serializer):

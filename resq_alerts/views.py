@@ -1,12 +1,13 @@
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from resq_alerts.models import resqEmergency,resqAlerts
+from resq_alerts.models.emergency_type_models import resqEmergency
+from resq_alerts.models.alert_model import resqAlerts
 from resq_alerts.serializers.alert_serializers import AlertInfoSerializer
 from utils.status import Status
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
-from .serializers import  LocationSerializer, TeamStatusSerializer
+from .serializers import  TeamStatusSerializer
 # Create your views here.
 
 class EmergencyTypes(APIView):
@@ -14,6 +15,7 @@ class EmergencyTypes(APIView):
     def get(self, request):
         types = resqEmergency.collection.distinct("emergency_type")
         return Response({"types" : types},status=Status.OK)
+
 
 class AlertDetailsView(APIView):
     permission_classes=[IsAuthenticated]

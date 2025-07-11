@@ -1,10 +1,9 @@
+
 from datetime import datetime
 from enum import Enum
-
+from profiles.models import profiles
 from bson import ObjectId
 from mongo_utils.pymongo_manager import PyMongoManager
-from profiles.models import profiles
-
 
 class TeamStatus(Enum):
     AREA_HANDLED = 0
@@ -13,8 +12,6 @@ class TeamStatus(Enum):
     NO_TEAM_ON_SITE = 3
     def __init__(self, code: int):
         self.code = code  
-
- 
 
 class AlertManager(PyMongoManager):
     
@@ -32,8 +29,9 @@ class AlertManager(PyMongoManager):
                 "$inc" : {
                     "total_count" : 1,
                     "total_danger": data["total_danger"]},
-                "$push" :{
-                    "tags" :{ "$each": data["tags"] },
+                "$addToSet" :{
+                    "tags" :{ "$each": data["tags"] }},
+                "$push":{
                     "info": {  
                         "user": data["user"],
                         "emergency_type":  data["emergency_type"] ,
@@ -153,63 +151,10 @@ class AlertManager(PyMongoManager):
         return  self.aggregate(pipeline)
 
 
-class EmergencyTypeManager(PyMongoManager):
-    
-  def get_emergency_type(self, data):
-    pipeline = [
-        {
-            "$match": {
-                "emergency_type": {"$in": data["emergency_type"]}
-            }
-        },
-        {
-            "$group": {
-                "_id": None,  
-                "emergency_types": {"$addToSet": "$emergency_type"},
-                "total_danger": {"$sum": "$emergency_code"},
-                "total_alerts": {"$sum": 1}, 
-                "all_tags": {"$push": "$tags"}
-            }
-        },
-        {
-            "$project": {
-                "emergency_types": 1,
-                "danger_level": {
-                    "$cond": [
-                        {"$eq": ["$total_alerts", 0]},  # تبسيط شرط if
-                        0,
-                        {"$divide": ["$total_danger", "$total_alerts"]}
-                    ]
-                },
-                "tags": {
-                    "$reduce": {
-                        "input": "$all_tags",
-                        "initialValue": [],
-                        "in": {
-                            "$setUnion": ["$$value", "$$this"]  
-                        }
-                    }
-                }
-            }
-        }
-    ]
-
-
-    result = next(self.aggregate(pipeline), {
-        "emergency_types": [],
-        "danger_level": 0,
-        "tags": []
-    })
-
-    result["danger_level"] = float(result.get("danger_level", 0))
-    
-    return result
-
 resqAlerts = AlertManager(collection_name="resq_alerts")
-resqEmergency = EmergencyTypeManager(collection_name="resq_alert_config")
 
 resqAlerts.create_indexes([
-    ( "location.coordinates", "2dsphere" ),
+    ( "coordinates", "2dsphere" ), ## CHANGE HERE "location.coordinates"
     ("team_status", -1),
     ("avg_danger", -1),
     ("tags", 1),  

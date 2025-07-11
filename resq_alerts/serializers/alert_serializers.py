@@ -3,7 +3,7 @@ from mongo_utils.object_id_field import ObjectIdField
 from resq_alerts.serializers.reporter_serializers import ReporterSerializer
 from resq_alerts.serializers.team_serializers import TeamSerializer
 from utils.encryption_serializer import SerializerBaseEncryptedSerializer
-from resq_alerts.models import resqAlerts
+from resq_alerts.models.alert_model import resqAlerts
 
 class AlertSerializer(SerializerBaseEncryptedSerializer):
     ENCRYPTED_FIELDS = ['tags', 'emergency_type']

@@ -1,18 +1,13 @@
-import logging
 from bson import ObjectId
 from resq_alerts.serializers.alert_serializers import AlertSerializer
-from utils.firebase import FireBase
 from utils.open_street_api import NominatimReverse
-from utils.usgs_helper import SyriaEarthquakeFetcher
-from profiles.models import profiles
-from .models import resqAlerts, resqEmergency
 from resq_maps.models import resqPlaces
-logger = logging.getLogger("celery")
+
 
 from celery import shared_task
 from django.core.cache import cache
 
-from resq_alerts.serializers import  LocationSerializer
+from resq_alerts.models.emergency_type_models import resqEmergency
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync 
 
@@ -84,31 +79,4 @@ def create_report(data, user):
         return serializer.data
     else:
         return serializer.errors
-            
-@shared_task
-def usgs_alerts():
-    fetcher = SyriaEarthquakeFetcher(days_back=3, min_magnitude=4)
-    earthquakes = fetcher.fetch()
-    if earthquakes :      
-        status = FireBase.send_notification_all_users(
-            topic="alert",
-            title="⚠️ Earthquake Alert ",
-            body="We just detected shaking near your area. Confirm Your Status NOW")
-        if status :
-                return earthquakes
-       
-@shared_task
-def get_alerts_background_task(user_id, coordinates):
-    skills = profiles.get_skills(user_id)
-
-    print(skills)
-    alerts= resqAlerts.get_nearby_alerts(coordinates = coordinates,skills=skills)
-    
-    serializer = LocationSerializer(alerts, many=True)
-    
-    layer = get_channel_layer()    
-    async_to_sync(layer.group_send)("emergency_alerts",{
-        "type" : "send_locations_to_ws",
-        "locations" : serializer.data})
-    return serializer.data
-
+      

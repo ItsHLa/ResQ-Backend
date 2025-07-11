@@ -2,7 +2,7 @@ from rest_framework import serializers
 from utils.encryption_serializer import SerializerBaseEncryptedSerializer
 from .reporter_serializers import BaseUserSerializer
 from rest_framework import serializers
-from resq_alerts.models import resqAlerts
+from resq_alerts.models.alert_model import resqAlerts
 
 class TeamSerializer(SerializerBaseEncryptedSerializer, BaseUserSerializer):
     user_id = serializers.SerializerMethodField()
