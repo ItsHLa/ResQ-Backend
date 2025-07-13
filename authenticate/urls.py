@@ -7,7 +7,8 @@ urlpatterns = [
     path("login/", login.LoginView.as_view(), name="login"),
     path("logout/", log_out.LogOutView.as_view(), name="logout"),
     path("password/change/", change_password.ChangePasswordView.as_view(), name="change_password"),
-    path('password/reset/', reset_password.PasswordResetConfirmView.as_view(), name='rest_password')
+    path('password/reset/', reset_password.PasswordResetConfirmView.as_view(), name='rest_password'),
+    path("audit/", auth_audit.AuditAuthView.as_view(), name="generate_otp"),
 ]
 
 

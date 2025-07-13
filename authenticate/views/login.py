@@ -14,9 +14,11 @@ class LoginView(APIView):
         data = request.data
         serializer = LoginSerializer(data=data)
         if serializer.is_valid():
-            
             user = serializer.email_exists(serializer.validated_data['email'])
             if serializer.password_isvalid(user,serializer.validated_data['password']):
+                audit = serializer.audit_login(user=user,request=request)
+                if not audit:
+                    return Response({"msg" : "Something Went Wrong, Try Again Later..."}, status=Status.BAD_REQUEST)
                 tokens = JWTTokens.genarate_tokens(user)
                 return Response({
                         "msg" : f" Hello {user.username} ",

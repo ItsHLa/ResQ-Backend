@@ -21,6 +21,7 @@ urlpatterns = [
     # ResQ Maps
     path('api/maps/', include("resq_maps.urls")),
     
+    
     # # Google Login/Signup with Allauth
     # path('api/auth/social/',include('rest_framework_social_oauth2.urls')),
     

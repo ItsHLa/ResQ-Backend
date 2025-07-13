@@ -47,7 +47,6 @@ class SignUpSerializer(ModelBaseEncryptedSerializer):
         else:
             return verify
         
- 
     def create(self, validated_data):
         role = validated_data.pop('role')
         # create user

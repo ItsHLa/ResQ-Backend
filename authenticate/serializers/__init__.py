@@ -5,4 +5,5 @@ from .logout_serializer import *
 from .reset_password_serializer import *
 from .sign_up_serializer import *
 from .user_info_serializer import *
+from .auth_audit_serializer import *
 
