@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from resq_alerts.models.emergency_type_models import resqEmergency
 from resq_alerts.models.alert_model import resqAlerts
 from resq_alerts.serializers.alert_serializers import AlertInfoSerializer
+from resq_alerts.serializers.emergency_type_serializer import EmergencyTypeSerializer
 from utils.status import Status
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
@@ -13,8 +14,9 @@ from .serializers import  TeamStatusSerializer
 class EmergencyTypes(APIView):
     
     def get(self, request):
-        types = resqEmergency.collection.distinct("emergency_type")
-        return Response({"types" : types},status=Status.OK)
+        types = resqEmergency.find({},{"description" : 1 , "emergency_type" : 1})
+        serializer = EmergencyTypeSerializer(types, many=True)
+        return Response(serializer.data,status=Status.OK)
 
 
 class AlertDetailsView(APIView):
