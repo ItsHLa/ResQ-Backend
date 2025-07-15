@@ -16,7 +16,7 @@ class AuthAuditManager(models.Manager):
 class AuthAuditing(models.Model):
     user = models.ForeignKey(User, on_delete= models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
-    action = models.CharField(max_length=6, null=True)
+    action = models.CharField(max_length=50, null=True)
     ip_address = models.GenericIPAddressField(null=True)
     class Meta:
         ordering = ["-created_at"]

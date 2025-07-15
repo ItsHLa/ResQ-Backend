@@ -1,9 +1,10 @@
+from bson import ObjectId
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from resq_alerts.models.emergency_type_models import resqEmergency
-from resq_alerts.models.alert_model import resqAlerts
-from resq_alerts.serializers.alert_serializers import AlertInfoSerializer
+from resq_alerts.models.resq_report_model import resqReports
+from resq_alerts.serializers.reporter_serializers import GetReporterSerializer
 from resq_alerts.serializers.emergency_type_serializer import EmergencyTypeSerializer
 from utils.status import Status
 from asgiref.sync import async_to_sync
@@ -42,6 +43,6 @@ class AlertDetailsView(APIView):
         
     def get(self,request):
         id = request.query_params.get('id')
-        info = resqAlerts.get_alert_info(id=id)
-        serializer = AlertInfoSerializer(info,many=False)
+        info = resqReports.find_one({"location_id" : ObjectId(id)})
+        serializer = GetReporterSerializer(info,many=False)
         return Response(serializer.data,status=Status.OK)

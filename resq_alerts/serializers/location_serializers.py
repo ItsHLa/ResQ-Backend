@@ -4,7 +4,7 @@ from utils.encryption_serializer import SerializerBaseEncryptedSerializer
 from .reporter_serializers import ReporterSerializer
 from .team_serializers import TeamSerializer
 from resq_alerts.models.alert_model import TeamStatus
-
+from resq_alerts.models.resq_report_model import resqReports
 
 class AlertLocationSerializer(serializers.Serializer):
     lon = serializers.FloatField()
@@ -23,10 +23,12 @@ class LocationSerializer(SerializerBaseEncryptedSerializer):
     danger_level = serializers.SerializerMethodField(required=False)
     team_status = serializers.SerializerMethodField(required=False)
     tags = serializers.ListField(required=False)
-    info = serializers.ListField(child=ReporterSerializer(), required=False)
     team = serializers.ListField(child=TeamSerializer(), required=False)
-    damaged_users = serializers.IntegerField(required=False)
+    damaged_users = serializers.SerializerMethodField(required=False)
     updated_at = serializers.DateTimeField(required=False)
+    
+    def get_damaged_users(self, obj):
+        return len(list(resqReports.find({"location_id" : obj["location"]["_id"]})))
     
     def get_danger_level(self, obj):
         status = obj["status"]

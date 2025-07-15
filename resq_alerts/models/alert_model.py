@@ -1,5 +1,5 @@
-
 from datetime import datetime
+
 from enum import Enum
 from profiles.models import profiles
 from bson import ObjectId
@@ -24,19 +24,14 @@ class AlertManager(PyMongoManager):
         })
     
     def create_alert(self, data):  
-        current_time = datetime.now() 
+         
         update = {
                 "$inc" : {
                     "total_count" : 1,
                     "total_danger": data["total_danger"]},
                 "$addToSet" :{
                     "tags" :{ "$each": data["tags"] }},
-                "$push":{
-                    "info": {  
-                        "user": data["user"],
-                        "emergency_type":  data["emergency_type"] ,
-                        "sent_at":current_time }},
-                "$set" :{"updated_at" : current_time},
+                "$set" :{"updated_at" : datetime.now()},
                 "$setOnInsert" : {
                     "location" : data["location"],
                     "num_members":len(data["tags"])*5,
@@ -141,7 +136,6 @@ class AlertManager(PyMongoManager):
                 "distance": 1,
                 "location" :1,
                 "avg_danger": 1,
-                "damaged_users": {"$size": "$info"},
                 "tags": 1,
                 "updated_at":1
             }

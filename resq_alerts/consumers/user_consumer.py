@@ -34,7 +34,7 @@ class UserAlert(AsyncWebsocketConsumer):
         if serializer.is_valid():
             print(serializer.validated_data)
             
-            if data["anonymous"]:
+            if data["anonymous"] and "Anonymous" not in str(self.user):
                 self.user = f"Anonymous{self.user}"
         
             create_report.delay(

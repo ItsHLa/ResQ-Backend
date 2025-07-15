@@ -1,8 +1,9 @@
 from bson import ObjectId
 from resq_alerts.serializers.alert_serializers import AlertSerializer
+from resq_alerts.serializers.reporter_serializers import ReporterSerializer
 from utils.open_street_api import NominatimReverse
 from resq_maps.models import resqPlaces
-
+from datetime import datetime
 
 from celery import shared_task
 from django.core.cache import cache
@@ -55,28 +56,37 @@ def create_report(data, user):
     if emergencies:
         print("Emergency Found")
         
-        
-    info = {
+    alert = {
+        "total_danger": emergencies.get("danger_level", 0),
+        "tags": emergencies.get("tags", [])
+    }
+    report = {
     "user": user,
     "emergency_type": emergencies.get("emergency_types", []),
-    "total_danger": emergencies.get("danger_level", 0),
-    "tags": emergencies.get("tags", [])
+    "sent_at" : datetime.now()
     }
     
-    serializer = AlertSerializer(data=info)
-    if serializer.is_valid():
-        serializer.validated_data["location"] = {
+    infoSerializer =   ReporterSerializer(data=report)
+    if infoSerializer.is_valid():
+        infoSerializer.validated_data["location_id"]= ObjectId(id),
+        infoSerializer.save()
+        print("INFO SAVED")
+        
+    
+    alertSerializer = AlertSerializer(data=alert)
+    if alertSerializer.is_valid():
+        alertSerializer.validated_data["location"] = {
         "_id": ObjectId(id),
         'coordinates': place["coordinates"],
         'display_name': place["display_name"]
     }
-        serializer.save() 
+        alertSerializer.save() 
         layer = get_channel_layer()
         async_to_sync(layer.group_send)(
                 "emergency_alerts" ,
                 {"type" : "get_alerts",
                  "data" :"New Alert!"})
-        return serializer.data
+        return alertSerializer.data
     else:
-        return serializer.errors
+        return alertSerializer.errors
       
