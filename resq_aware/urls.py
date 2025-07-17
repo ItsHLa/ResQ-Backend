@@ -6,4 +6,5 @@ from django.urls import include, path
 urlpatterns = [
   path("safty/", views.SaftyModulesView.as_view()),
   path("aid/", views.FirstAidModulesView.as_view()),
+  path("news/", views.EarthquakeNewsView.as_view()),
 ]
