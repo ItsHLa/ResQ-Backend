@@ -26,7 +26,7 @@ class FirstAidModulesView(APIView):
         return Response(serializer.data,status=Status.OK)
     
 class EarthquakeNewsView(APIView):
-    # permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated]
     def get(self, request, *args, **kwargs):
         news = SyriaEarthquakeFetcher.get_news()
         
