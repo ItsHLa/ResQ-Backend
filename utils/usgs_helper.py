@@ -1,6 +1,6 @@
         
 import requests
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 class SyriaEarthquakeFetcher:
     BASE_URL = "https://earthquake.usgs.gov/fdsnws/event/1/query"
@@ -31,16 +31,25 @@ class SyriaEarthquakeFetcher:
         if self.min_magnitude:
             params["minmagnitude"] = self.min_magnitude
         return params
-
-    def is_in_syria(self, eq):
-        # Check if "Syria" is mentioned in the place description
-        place = eq['properties'].get('place', '').lower()
-        if 'syria' in place or 'سوريا' in place:
-            return True
+    
+    def timestamp_to_date( timestamp_ms):
         
-        # Additional check by coordinates if needed
-        # You could add more precise geographic checks here
-        return False
+        timestamp_seconds = timestamp_ms / 1000  
+        date = datetime.utcfromtimestamp(timestamp_seconds)  
+
+        formatted_date = date.strftime("%B %d, %Y, %H:%M:%S")
+        return formatted_date
+    
+    def is_in_syria(self, quacks):
+        syria_quacks = []
+        
+        # Check if "Syria" is mentioned in the place description
+        for eq in quacks : 
+            title = eq['properties'].get('title', '')
+            if 'syria' in title.lower() or 'سوريا' in title.lower():
+                syria_quacks.append(title)
+        
+        return syria_quacks
 
     def fetch(self):
         try:
@@ -49,8 +58,8 @@ class SyriaEarthquakeFetcher:
             all_quakes = response.json().get("features", [])
             
             # Filter for Syria-specific earthquakes
-            syria_quakes = [eq for eq in all_quakes if self.is_in_syria(eq)]
-            
+            syria_quakes =  self.is_in_syria(all_quakes)
+            print(syria_quakes)
             return syria_quakes
         except requests.RequestException as e:
             print(f"Error fetching earthquakes: {e}")
@@ -62,17 +71,21 @@ class SyriaEarthquakeFetcher:
             response = requests.get(cls.NEWS_URL)
             response.raise_for_status()
             news = response.json().get("features", [])
-            news = [{"mag" : eq.get("properties").get("mag"),
-                       "place": eq.get("properties").get("place"),
-                       "title" : eq.get("properties").get("title")} for eq in news]
+            news = [{
+                "mag" : eq.get("properties").get("mag"),
+                "place": eq.get("properties").get("place"),
+                "title" : eq.get("properties").get("title"),
+                "time" : cls.timestamp_to_date(eq.get("properties").get("time"))
+                } for eq in news]
             
             return news
         except requests.RequestException as e:
             print(f"Error fetching earthquakes: {e}")
 
 # # Example usage
-# fetcher = SyriaEarthquakeFetcher(days_back=30, min_magnitude=4)
-# earthquakes = fetcher.get_news()
+fetcher = SyriaEarthquakeFetcher(days_back=30, min_magnitude=4)
+earthquakes = SyriaEarthquakeFetcher.get_news()
+print(earthquakes)
 
 # if earthquakes:
 #     print(f"Found {len(earthquakes)} earthquake(s) in Syria:")
