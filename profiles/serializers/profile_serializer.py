@@ -6,6 +6,7 @@ from mongo_utils.object_id_field import ObjectIdField
 from django.core.files.storage import default_storage
 
 from utils.encryption_helper import EncryptorHelper
+from utils.img_bb_helper import IMGBBHelper
 from utils.status import Status
 from profiles.models import  profiles
 from utils.encryption_serializer import SerializerBaseEncryptedSerializer
@@ -18,33 +19,13 @@ class ProfileSerializer(SerializerBaseEncryptedSerializer):
     chronic_diseases = serializers.ListField(required=False)
     chronic_medications = serializers.ListField(required=False)
     skills = serializers.ListField(required=False)
-    is_marked_safe = serializers.BooleanField(required=False)
-    my_safty = serializers.ListField(
-        required=False,
-        child = serializers.IntegerField ())
+
         
     def update_profile(self, user, validated_data, **kwarg):
         profile = profiles.update(
             filter = {"user_id": user},
             updated_data = {"$set": validated_data})
         
-        if not profile :
-            raise serializers.ValidationError({"error": "Profile Not Found"},code=Status.NOT_FOUND)
-        
-        return profile
-    
-    def add_my_safty(self, user, validated_data):
-        print(validated_data)
-        profile = profiles.add_my_safty(user_id=user,data=validated_data)
-        if not profile :
-            raise serializers.ValidationError({"error": "Profile Not Found"},code=Status.NOT_FOUND)
-        
-        return profile
-    
-    def mark_safe(self, user, validated_data):
-        profile = profiles.update(
-            filter = {"user_id": user},
-            updated_data = {"$set": validated_data})
         if not profile :
             raise serializers.ValidationError({"error": "Profile Not Found"},code=Status.NOT_FOUND)
         
@@ -62,12 +43,13 @@ class ProfilePhotoSerializer(serializers.Serializer):
     photo = serializers.ImageField(write_only = True)
     
     def update_photo(self, user, validated_data, **kwarg):
-        file_path = default_storage.save(f"profile/user_{user}.jpg", validated_data['photo'])
-        file_url = EncryptorHelper().encrypt_data(f"{settings.MEDIA_URL}{file_path}")
-        profile = profiles.update(
-            filter = {"user_id" : user},
-            updated_data={"$push" : {"profile_pictures" : file_url}})
-        if not profile :
-            raise serializers.ValidationError({"error": "Profile not found"})
-        return profile
+        IMGBBHelper.post(validated_data['photo'])
+        # file_path = default_storage.save(f"profile/user_{user}.jpg", validated_data['photo'])
+        # file_url = EncryptorHelper().encrypt_data(f"{settings.MEDIA_URL}{file_path}")
+        # profile = profiles.update(
+        #     filter = {"user_id" : user},
+        #     updated_data={"$push" : {"profile_pictures" : file_url}})
+        # if not profile :
+        #     raise serializers.ValidationError({"error": "Profile not found"})
+        # return profile
     

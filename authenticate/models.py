@@ -51,13 +51,12 @@ class UserManager(BaseUserManager):
         return user
 
 class User(AbstractBaseUser, PermissionsMixin):
-    # Encrypted personal data
+    
     first_name = models.CharField(null=True, blank=True, max_length=255)
     last_name = models.CharField(null=True, blank=True, max_length=255)
     email = models.EmailField(unique=True, blank=False, max_length=255)
     phone_number = models.CharField(unique=True,null=True, blank=True, max_length=255)
     
-    # Non-encrypted fields
     username = models.CharField(
         unique=True,
         max_length=255,
@@ -94,3 +93,6 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def has_role(self, role):
         return self.groups.filter(name=role).exists()
+    
+    def get_roles(self):
+        return self.groups.values_list("name", flat=True)

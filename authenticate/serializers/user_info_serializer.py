@@ -4,9 +4,12 @@ from rest_framework import serializers
 
 class UserInfoSerializer(ModelBaseEncryptedSerializer):
     ENCRYPTED_FIELDS = ["first_name", "last_name", "email", "phone_number"]
+    
+    role = serializers.SerializerMethodField()
+    
     class Meta :
         model = User
-        fields = ("id", "first_name", "last_name", "username", "email", "phone_number")
+        fields = ("id", "first_name", "last_name", "username", "email", "phone_number", "role")
         extra_kwargs = {
             "first_name" : {"required" : False},
             "last_name" : {"required" : False},
@@ -14,6 +17,9 @@ class UserInfoSerializer(ModelBaseEncryptedSerializer):
             "email" : {"required" : False},
             "phone_number" : {"required" : False},
         }
+        
+    def get_role(self, obj):
+        return obj.get_roles()
         
     def validate_data(self,instance,validated_data):
         keys = list(validated_data.keys())

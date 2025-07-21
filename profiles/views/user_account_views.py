@@ -1,6 +1,7 @@
 from rest_framework.response import Response
 from authenticate.models import User
 from authenticate.serializers.user_info_serializer import UserInfoSerializer
+from utils.encryption_helper import EncryptorHelper
 from utils.status import Status
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
@@ -32,11 +33,17 @@ class UserInfoView(APIView):
         return Response(serializer.errors, status=Status.BAD_REQUEST)
     
     def get(self, request): 
-        search_query = request.GET.get("q","")
+        search_query = request.GET.get("q",None)
+        if not search_query:
+            return Response({"error" : "Search query Cant be empty"}, status=Status.OK)
+        print(search_query)
         users = User.objects.filter(
             Q(username__icontains=search_query) |
-            Q(first_name__icontains=search_query) |
-            Q(last_name__icontains=search_query)
+            Q(first_name__icontains=EncryptorHelper().encrypt_data(search_query)) |
+            Q(last_name__icontains=EncryptorHelper().encrypt_data(search_query))
+        ).exclude(
+            Q(pk=request.user.id) |
+            Q(is_superuser = True)
         )
         serializer = UserInfoSerializer(users, many=True)
         return Response(serializer.data, status=Status.OK)

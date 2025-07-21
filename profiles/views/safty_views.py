@@ -1,4 +1,5 @@
 from profiles.serializers.profile_serializer import ProfileSerializer
+from profiles.serializers.safty_serializer import SaftySerializer
 from utils.status import Status
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
@@ -13,14 +14,27 @@ class MySafetyView(APIView):
     def put(self, request):
         data = request.data
         user = request.user
-        serializers = ProfileSerializer(data=data)
+        serializers = SaftySerializer(data=data)
         if serializers.is_valid():
-            instance = serializers.add_my_safty(
+            serializers.add_to_my_safty(
                 user=user.id,
-                validated_data=serializers.validated_data
-            )
-            serializer = ProfileSerializer(instance, many = False)
-        return Response(serializer.data, status=Status.OK)
+                validated_data=serializers.validated_data)
+            return Response({"msg" : "Added Successfuly!"}, status=Status.OK)
+        else:
+            return Response(serializers.errors,status=Status.BAD_REQUEST)
+        
+    
+    def delete(self, request):
+        data = request.data
+        user = request.user
+        serializers = SaftySerializer(data=data)
+        if serializers.is_valid():
+            serializers.remove_from_my_safty(
+                user=user.id,
+                validated_data=serializers.validated_data)
+            return Response({"msg" : "Removed Successfuly!"}, status=Status.OK)
+        else:
+            return Response(serializers.errors,status=Status.BAD_REQUEST)
     
     def get(self, request):
         user = request.user
@@ -31,12 +45,13 @@ class MySafetyView(APIView):
         print(close_ids)
         
         close = profiles.find({
-            "user_id" : {"$in" : close_ids},
-            "is_marked_safe" : True
-        })
+            "user_id" : {"$in" : close_ids},},
+            {
+                "user_id" : 1, "is_marked_safe": 1
+            }
+        )
                
-        serializer = ProfileSerializer(close,many=True)
-      
+        serializer = SaftySerializer(close,many=True)
         return Response(serializer.data,status=Status.OK)
      
 
@@ -46,11 +61,13 @@ class MarkSafeView(APIView):
     def put(self, request):
         data = request.data
         user = request.user
-        serializers = ProfileSerializer(data=data)
+        serializers = SaftySerializer(data=data)
         if serializers.is_valid():
-            instance = serializers.mark_safe(
+            serializers.mark_safe(
                 user=user.id,
                 validated_data=serializers.validated_data
             )
-        return Response({"status" : "success"}, status=Status.OK)
+            return Response({"status" : "success"}, status=Status.OK)
+        else:
+            return Response(serializers.errors,status=Status.BAD_REQUEST)
     

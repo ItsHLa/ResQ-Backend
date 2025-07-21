@@ -29,6 +29,5 @@ class EarthquakeNewsView(APIView):
     permission_classes = [IsAuthenticated]
     def get(self, request, *args, **kwargs):
         news = SyriaEarthquakeFetcher.get_news()
-        
         return Response(news,status=Status.OK)
  

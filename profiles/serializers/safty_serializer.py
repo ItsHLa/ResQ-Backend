@@ -1,11 +1,43 @@
-from profiles.serializers.profile_serializer import ProfileSerializer
 from rest_framework import serializers
+from authenticate.models import User
+from authenticate.serializers.user_info_serializer import UserInfoSerializer
+from profiles.models import  profiles
+from utils.status import Status
 
 class SaftySerializer(serializers.Serializer):
     
-    profile  = serializers.SerializerMethodField()
+    user = serializers.SerializerMethodField(required = False)
+    my_safty = serializers.ListField(
+        required=False,
+        child = serializers.IntegerField())
+    is_marked_safe = serializers.BooleanField(required=False)
     
-    def get_profile(self, obj):
-        id = obj["my_safty"]
-        return ProfileSerializer()
-
+    
+    def get_user(self, obj):
+        user = User.objects.get(pk= obj["user_id"])
+        return UserInfoSerializer(user).data
+    
+    def add_to_my_safty(self, user, validated_data):
+        print(validated_data)
+        profile = profiles.add_to_my_safty(user_id=user,data=validated_data)
+        if not profile :
+            raise serializers.ValidationError({"error": "Profile Not Found"},code=Status.NOT_FOUND)
+        
+        return profile
+    
+    def remove_from_my_safty(self, user, validated_data):
+        print(validated_data)
+        profile = profiles.remove_from_my_safty(user_id=user,data=validated_data)
+        if not profile :
+            raise serializers.ValidationError({"error": "Profile Not Found"},code=Status.NOT_FOUND)
+        
+        return profile
+    
+    def mark_safe(self, user, validated_data):
+        profile = profiles.update(
+            filter = {"user_id": user},
+            updated_data = {"$set": validated_data})
+        if not profile :
+            raise serializers.ValidationError({"error": "Profile Not Found"},code=Status.NOT_FOUND)
+        
+        return profile

@@ -6,7 +6,7 @@ from mongo_utils.pymongo_manager import PyMongoManager
 
 class ProfileManager(PyMongoManager):
     
-    def add_my_safty(self, user_id, data):
+    def add_to_my_safty(self, user_id, data):
         return self.update(
             filter={"user_id" : user_id},
             updated_data={
@@ -15,7 +15,16 @@ class ProfileManager(PyMongoManager):
                 }
             }
         )
-    
+        
+    def remove_from_my_safty(self, user_id, data):
+        return self.update(
+            filter={"user_id" : user_id},
+            updated_data={
+                "$pull":{
+                    "my_safty" : {"$in" : data["my_safty"]}
+                }
+            }
+        )
     
     def get_skills(self,user_id):
         skills = self.find_one(
