@@ -6,7 +6,7 @@ from mongo_utils.object_id_field import ObjectIdField
 from django.core.files.storage import default_storage
 
 from utils.encryption_helper import EncryptorHelper
-from utils.img_bb_helper import IMGBBHelper
+#from utils.img_bb_helper import IMGBBHelper
 from utils.status import Status
 from profiles.models import  profiles
 from utils.encryption_serializer import SerializerBaseEncryptedSerializer
