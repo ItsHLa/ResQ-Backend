@@ -5,8 +5,7 @@ from utils.usgs_helper import SyriaEarthquakeFetcher
 
 @shared_task
 def usgs_alerts():
-    fetcher = SyriaEarthquakeFetcher(days_back=3, min_magnitude=4)
-    earthquakes = fetcher.fetch()
+    earthquakes = SyriaEarthquakeFetcher.fetch()
     if earthquakes :      
         status = FireBase.send_notification_all_users(
             topic="alert",

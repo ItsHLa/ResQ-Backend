@@ -1,4 +1,5 @@
         
+import math
 import requests
 from datetime import date, datetime, timedelta
 
@@ -14,24 +15,19 @@ class SyriaEarthquakeFetcher:
         "maxlongitude": 42.0,
     }
 
-    def __init__(self, days_back=7, min_magnitude=None):
-        self.start_date = date.today() - timedelta(days=days_back)
-        self.end_date = date.today()
-        self.min_magnitude = min_magnitude
+    
 
+    @classmethod
     def get_params(self):
         params = {
             "format": "geojson",
-            # "starttime": self.start_date.isoformat(),
-            # "endtime": self.end_date.isoformat(),
              'starttime': "2023-01-01",
             'endtime': "2023-12-31",
             **self.BOUNDS,
         }
-        if self.min_magnitude:
-            params["minmagnitude"] = self.min_magnitude
+       
         return params
-    
+   
     def timestamp_to_date( timestamp_ms):
         
         timestamp_seconds = timestamp_ms / 1000  
@@ -40,25 +36,38 @@ class SyriaEarthquakeFetcher:
         formatted_date = date.strftime("%B %d, %Y, %H:%M:%S")
         return formatted_date
     
-    def is_in_syria(self, quacks):
+    @classmethod
+    def is_in_syria(cls, quacks):
         syria_quacks = []
         
         # Check if "Syria" is mentioned in the place description
         for eq in quacks : 
             title = eq['properties'].get('title', '')
             if 'syria' in title.lower() or 'سوريا' in title.lower():
-                syria_quacks.append(title)
+                syria_quacks.append(eq)
         
         return syria_quacks
 
-    def fetch(self):
+    @classmethod
+    def fetch(cls, filter_syria):
         try:
-            response = requests.get(self.BASE_URL, params=self.get_params())
+            response = requests.get(cls.BASE_URL, params=cls.get_params())
             response.raise_for_status()
             all_quakes = response.json().get("features", [])
             
+             
+            
             # Filter for Syria-specific earthquakes
-            syria_quakes =  self.is_in_syria(all_quakes)
+            syria_quakes =  SyriaEarthquakeFetcher.is_in_syria(all_quakes)
+            syria_quakes = [{
+                "lat" : eq.get("geometry").get("coordinates")[1],
+                "lon" : eq.get("geometry").get("coordinates")[0],
+                "depth" : eq.get("geometry").get("coordinates")[2],
+                "mag" : eq.get("properties").get("mag"),
+                "place": eq.get("properties").get("place"),
+                "title" : eq.get("properties").get("title"),
+                "time" : cls.timestamp_to_date(eq.get("properties").get("time"))
+                } for eq in syria_quakes]
             print(syria_quakes)
             return syria_quakes
         except requests.RequestException as e:
@@ -66,12 +75,17 @@ class SyriaEarthquakeFetcher:
             return []
     
     @classmethod
-    def get_news(cls) :
+    def get_news(cls, filter_syria=None) :
         try: 
             response = requests.get(cls.NEWS_URL)
             response.raise_for_status()
             news = response.json().get("features", [])
+            if(filter_syria) :
+                news =  cls.is_in_syria(quacks=news)
             news = [{
+                "lat" : eq.get("geometry").get("coordinates")[1],
+                "lon" : eq.get("geometry").get("coordinates")[0],
+                "depth" : eq.get("geometry").get("coordinates")[2],
                 "mag" : eq.get("properties").get("mag"),
                 "place": eq.get("properties").get("place"),
                 "title" : eq.get("properties").get("title"),
@@ -82,14 +96,3 @@ class SyriaEarthquakeFetcher:
         except requests.RequestException as e:
             print(f"Error fetching earthquakes: {e}")
 
-# # Example usage
-fetcher = SyriaEarthquakeFetcher(days_back=30, min_magnitude=4)
-earthquakes = SyriaEarthquakeFetcher.get_news()
-print(earthquakes)
-
-# if earthquakes:
-#     print(f"Found {len(earthquakes)} earthquake(s) in Syria:")
-#     for eq in earthquakes:
-#         print(f"{eq['properties']['place']} - Magnitude: {eq['properties']['mag']}")
-# else:
-#     print("No recent earthquakes detected in Syria.")
