@@ -43,7 +43,8 @@ class ProfilePhotoSerializer(serializers.Serializer):
     photo = serializers.ImageField(write_only = True)
     
     def update_photo(self, user, validated_data, **kwarg):
-        IMGBBHelper.post(validated_data['photo'])
+        pass
+        #IMGBBHelper.post(validated_data['photo'])
         # file_path = default_storage.save(f"profile/user_{user}.jpg", validated_data['photo'])
         # file_url = EncryptorHelper().encrypt_data(f"{settings.MEDIA_URL}{file_path}")
         # profile = profiles.update(
