@@ -49,7 +49,7 @@ class SyriaEarthquakeFetcher:
         return syria_quacks
 
     @classmethod
-    def fetch(cls, filter_syria):
+    def fetch(cls, filter_syria = None):
         try:
             response = requests.get(cls.BASE_URL, params=cls.get_params())
             response.raise_for_status()
