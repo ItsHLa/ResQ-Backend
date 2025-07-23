@@ -16,7 +16,7 @@ class BaseUserSerializer:
             return {"error": "User not found"}
 
 class GetReporterSerializer(SerializerBaseEncryptedSerializer, BaseUserSerializer):
-    ENCRYPTED_FIELDS = ['tags', 'emergency_type']
+    ENCRYPTED_FIELDS = ['emergency_type']
     
     
     id = ObjectIdField(source="_id",required=False)
@@ -31,13 +31,14 @@ class GetReporterSerializer(SerializerBaseEncryptedSerializer, BaseUserSerialize
         return self.get_user_info(obj["user"])
     
 class ReporterSerializer(SerializerBaseEncryptedSerializer, BaseUserSerializer):
-    ENCRYPTED_FIELDS = ['tags', 'emergency_type']
+    ENCRYPTED_FIELDS = ['emergency_type']
     
     user = serializers.JSONField(required=False)
     emergency_type = serializers.ListField(
         child=serializers.CharField(required=False),
         required=False
     )
+    report_danger_level = serializers.FloatField()
     sent_at = serializers.DateTimeField()
     
     def create(self, validated_data):

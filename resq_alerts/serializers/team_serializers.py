@@ -16,9 +16,9 @@ class TeamSerializer(SerializerBaseEncryptedSerializer, BaseUserSerializer):
 class TeamStatusSerializer(serializers.Serializer):
     id = serializers.CharField()
     status = serializers.ChoiceField(choices=[
-        "Area Handled",
-        "On Site",
-        "Assistance Required",
+        "Team Handled Site",
+        "Team On Site",
+        "Team Need Backup",
         "No Team on Site"
     ])
     

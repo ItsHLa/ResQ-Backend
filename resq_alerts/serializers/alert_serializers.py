@@ -6,13 +6,9 @@ from utils.encryption_serializer import SerializerBaseEncryptedSerializer
 from resq_alerts.models.alert_model import resqAlerts
 
 class AlertSerializer(SerializerBaseEncryptedSerializer):
-    ENCRYPTED_FIELDS = ['tags', 'emergency_type']
+    ENCRYPTED_FIELDS = ['tags']
     
-    # user = serializers.JSONField(required=False)
-    # emergency_type = serializers.ListField(
-    #     child=serializers.CharField(required=False),
-    #     required=False
-    # )
+    emergency_type = serializers.ListField(required = False, child=serializers.CharField())
     tags = serializers.ListField(required=False)
     total_danger = serializers.FloatField(required=False)
     
@@ -21,7 +17,7 @@ class AlertSerializer(SerializerBaseEncryptedSerializer):
         return resqAlerts.create_alert(validated_data)
     
 class AlertInfoSerializer(SerializerBaseEncryptedSerializer):
-    ENCRYPTED_FIELDS = ['tags', 'emergency_type']
+    
     
     id = ObjectIdField(source="_id",required=False)
     info = serializers.ListField(child=ReporterSerializer(), required=False)

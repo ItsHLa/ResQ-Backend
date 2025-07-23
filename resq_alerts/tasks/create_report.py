@@ -52,21 +52,20 @@ def create_report(data, user):
                     id = str(result.inserted_id)
                     cache.set(key, id, timeout=86400)
                     
-    emergencies = resqEmergency.get_emergency_type(data)
-    if emergencies:
-        print("Emergency Found")
-        
+    emergency = resqEmergency.get_emergency_type(data)
+    print(list(emergency))
     alert = {
-        "total_danger": emergencies.get("danger_level", 0),
-        "tags": emergencies.get("tags", [])
+        "emergency_type": data["emergency_type"],
+        "tags": emergency.get("tags", [])
     }
     report = {
     "user": user,
-    "emergency_type": emergencies.get("emergency_types", []),
+    "report_danger_level": emergency.get("total_danger", 0),
+    "emergency_type": data["emergency_type"],
     "sent_at" : datetime.now()
     }
-    
-    infoSerializer =   ReporterSerializer(data=report)
+    print(report)
+    infoSerializer = ReporterSerializer(data=report)
     if infoSerializer.is_valid():
         infoSerializer.validated_data["location_id"]= ObjectId(id),
         infoSerializer.save()

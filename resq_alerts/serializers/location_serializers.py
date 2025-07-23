@@ -20,31 +20,18 @@ class AlertLocationSerializer(serializers.Serializer):
 class LocationSerializer(SerializerBaseEncryptedSerializer):
     id = ObjectIdField(source="_id",required=False)
     location = serializers.SerializerMethodField(required=False)
-    danger_level = serializers.SerializerMethodField(required=False)
-    team_status = serializers.SerializerMethodField(required=False)
+    danger_level = serializers.CharField(required=False)
+    team_status = serializers.CharField(required=False)
     tags = serializers.ListField(required=False)
     team = serializers.ListField(child=TeamSerializer(), required=False)
     damaged_users = serializers.SerializerMethodField(required=False)
     updated_at = serializers.DateTimeField(required=False)
     
     def get_damaged_users(self, obj):
-        return len(list(resqReports.find({"location_id" : obj["location"]["_id"]})))
+        return resqReports.get_damage_user(obj["location"]["_id"])
     
-    def get_danger_level(self, obj):
-        status = obj["status"]
-        if status == 0:
-            return "Safe"
-        
-        avg = obj["avg_danger"]
-        if avg <= 1.5:
-            return "Low"
-        elif 1.5 < avg <= 2.5:
-            return "Moderate"
-        return "Critical"
-    
-    def get_team_status(self, obj):
-        
-        return TeamStatus(obj["status"]).name.replace("_", " ").title()
+    # def get_team_status(self, obj): 
+    #     return TeamStatus(obj["status"]).name.replace("_", " ").title()
     
     def get_location(self, obj):
         location = obj["location"]
