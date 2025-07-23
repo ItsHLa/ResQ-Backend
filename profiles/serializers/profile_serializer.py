@@ -55,7 +55,7 @@ class ProfilePhotoSerializer(serializers.Serializer):
                     }})
         if not profile :
             raise serializers.ValidationError({"error": "Profile not found"})
-        return profile
+        return data["url"]
     
    
     

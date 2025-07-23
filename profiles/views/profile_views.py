@@ -56,11 +56,12 @@ class ProfilePhotoView(APIView):
     def post(self, request, *args, **kwargs):
         serializer = ProfilePhotoSerializer( data=request.data)
         if serializer.is_valid():
-            serializer.post_photo(
+            url = serializer.post_photo(
                 user= request.user.id,
                 validated_data= serializer.validated_data
             )
-            return Response({"msg": "Profile photo updated successfully"}, status=Status.OK)
+            return Response({"msg": "Profile Photo Updated Successfully",
+                             "photo_url" : url}, status=Status.OK)
         
         return Response(serializer.errors, status=Status.BAD_REQUEST)
     
@@ -69,15 +70,17 @@ class ProfilePhotoView(APIView):
         profile = profiles.find_one({"user_id" : id},{"delete_photo_url" : 1})
         print(profile)
         data = IMGBBHelper.delete(profile["delete_photo_url"])
+        url = settings.DEFAULT_PROFILE_PHOTO_URL
         if data:
             profile = profiles.update(
                 filter = {"user_id" : id},
                 updated_data={
                     "$set" : {
-                    "photo_url" :settings.DEFAULT_PROFILE_PHOTO_URL ,
+                    "photo_url" :url ,
                         "delete_photo_url" : None
                     }})
         
-            return Response({"msg": "Profile photo deleted successfully"}, status=Status.OK)
+            return Response({"msg": "Profile Photo Deleted Successfully",
+                             "photo_url" : url}, status=Status.OK)
         
         return Response({"error" : "Something went Wrong!"}, status=Status.BAD_REQUEST)
