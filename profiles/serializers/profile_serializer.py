@@ -6,7 +6,7 @@ from mongo_utils.object_id_field import ObjectIdField
 from django.core.files.storage import default_storage
 
 from utils.encryption_helper import EncryptorHelper
-#from utils.img_bb_helper import IMGBBHelper
+from utils.img_bb_helper import IMGBBHelper
 from utils.status import Status
 from profiles.models import  profiles
 from utils.encryption_serializer import SerializerBaseEncryptedSerializer
@@ -14,7 +14,7 @@ from utils.encryption_serializer import SerializerBaseEncryptedSerializer
 class ProfileSerializer(SerializerBaseEncryptedSerializer):
     id = ObjectIdField(source="_id", required=False)
     user = serializers.SerializerMethodField(required=False)
-    profile_pictures = serializers.ListField(required=False)
+    photo_url = serializers.CharField(required=False)
     blood_type = serializers.CharField(required=False)
     chronic_diseases = serializers.ListField(required=False)
     chronic_medications = serializers.ListField(required=False)
@@ -42,15 +42,21 @@ class ProfilePhotoSerializer(serializers.Serializer):
     profile_pictures = serializers.ListField(read_only=True)
     photo = serializers.ImageField(write_only = True)
     
-    def update_photo(self, user, validated_data, **kwarg):
-        pass
-        #IMGBBHelper.post(validated_data['photo'])
-        # file_path = default_storage.save(f"profile/user_{user}.jpg", validated_data['photo'])
-        # file_url = EncryptorHelper().encrypt_data(f"{settings.MEDIA_URL}{file_path}")
-        # profile = profiles.update(
-        #     filter = {"user_id" : user},
-        #     updated_data={"$push" : {"profile_pictures" : file_url}})
-        # if not profile :
-        #     raise serializers.ValidationError({"error": "Profile not found"})
-        # return profile
+    def post_photo(self, user, validated_data, **kwarg):
+        
+        data = IMGBBHelper.post(validated_data['photo'])
+        
+        profile = profiles.update(
+            filter = {"user_id" : user},
+            updated_data={
+                "$set" : {
+                    "photo_url" : data["url"],
+                    "delete_photo_url" : data["delete_url"]
+                    }})
+        if not profile :
+            raise serializers.ValidationError({"error": "Profile not found"})
+        return profile
     
+   
+    
+

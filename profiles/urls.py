@@ -6,6 +6,7 @@ urlpatterns = [
     path("delete/", profile_views.ProfileDetailsView.as_view(), name="delete"),
     path("deactivate/", user_account_views.DeactivateAccountView.as_view(), name="deactivate"),
     path("update/photo/", profile_views.ProfilePhotoView.as_view(), name="update_photo"),
+    path("delete/photo/", profile_views.ProfilePhotoView.as_view(), name="update_photo"),
     path("get/photos/", profile_views.ProfilePhotoView.as_view(), name="get_photo"),
     path("team/skills/post/", team_skill_view.TeamSkillsView.as_view(), name="post_emergency_info"),
     path("team/skills/get/", team_skill_view.TeamSkillsView.as_view(), name="get_emergency_info"),

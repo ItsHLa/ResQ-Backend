@@ -1,5 +1,7 @@
+from django.conf import settings
 from rest_framework.response import Response
 from profiles.serializers.profile_serializer import ProfilePhotoSerializer, ProfileSerializer
+from utils.img_bb_helper import IMGBBHelper
 from utils.status import Status
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
@@ -54,10 +56,28 @@ class ProfilePhotoView(APIView):
     def post(self, request, *args, **kwargs):
         serializer = ProfilePhotoSerializer( data=request.data)
         if serializer.is_valid():
-            serializer.update_photo(
+            serializer.post_photo(
                 user= request.user.id,
                 validated_data= serializer.validated_data
             )
-            return Response({"message": "Profile photo updated successfully"}, status=Status.OK)
+            return Response({"msg": "Profile photo updated successfully"}, status=Status.OK)
         
         return Response(serializer.errors, status=Status.BAD_REQUEST)
+    
+    def delete(self, request, *args, **kwargs):
+        id =  request.user.id
+        profile = profiles.find_one({"user_id" : id},{"delete_photo_url" : 1})
+        print(profile)
+        data = IMGBBHelper.delete(profile["delete_photo_url"])
+        if data:
+            profile = profiles.update(
+                filter = {"user_id" : id},
+                updated_data={
+                    "$set" : {
+                    "photo_url" :settings.DEFAULT_PROFILE_PHOTO_URL ,
+                        "delete_photo_url" : None
+                    }})
+        
+            return Response({"msg": "Profile photo deleted successfully"}, status=Status.OK)
+        
+        return Response({"error" : "Something went Wrong!"}, status=Status.BAD_REQUEST)
