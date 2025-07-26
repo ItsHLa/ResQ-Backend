@@ -125,6 +125,7 @@ class AlertManager(PyMongoManager):
         print(data)
         query = {"_id" : ObjectId(data["id"])}
         data = {"$set":{
+            "tags" : [],
             "team_status" :TeamStatus.TEAM_ON_SITE.formate_name,
             "rank": TeamStatus.TEAM_HANDLED_SITE.code,
             "danger_level":"Under Control"}}

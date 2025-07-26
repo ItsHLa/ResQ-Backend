@@ -47,7 +47,9 @@ class MySafetyView(APIView):
         close = profiles.find({
             "user_id" : {"$in" : close_ids},},
             {
-                "user_id" : 1, "is_marked_safe": 1
+                "user_id" : 1, 
+                "photo_url" : 1,
+                "is_marked_safe": 1
             }
         )
                

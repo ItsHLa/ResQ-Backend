@@ -10,6 +10,7 @@ class SaftySerializer(serializers.Serializer):
     my_safty = serializers.ListField(
         required=False,
         child = serializers.IntegerField())
+    photo_url = serializers.CharField(required=False)
     is_marked_safe = serializers.BooleanField(required=False)
     
     
