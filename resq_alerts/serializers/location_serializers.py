@@ -1,10 +1,11 @@
 from rest_framework import serializers
 from mongo_utils.object_id_field import ObjectIdField
 from utils.encryption_serializer import SerializerBaseEncryptedSerializer
-from .reporter_serializers import ReporterSerializer
+from utils.open_street_api import NominatimReverse
 from .team_serializers import TeamSerializer
-from resq_alerts.models.alert_model import TeamStatus
 from resq_alerts.models.resq_report_model import resqReports
+from resq_maps.models import resqPlaces
+from profiles.models import profiles
 
 class AlertLocationSerializer(serializers.Serializer):
     lon = serializers.FloatField()
@@ -43,3 +44,23 @@ class LocationSerializer(SerializerBaseEncryptedSerializer):
             "address": location["display_name"],
             "distance": distance
         }
+        
+class LocationTrackingSerializer(serializers.Serializer):
+    lon = serializers.FloatField()
+    lat = serializers.FloatField()
+    
+    def create(self, validated_data):
+        lat = round(validated_data["lat"],7)
+        lon = round(validated_data["lon"],7)
+        
+        place=None
+        place = resqPlaces.find_in_db(lat,lon)
+        if not place:
+            print("NOT FOUND DB")
+            place = resqPlaces.get_from_api(lat,lon)
+            
+        profiles.update(
+            {"user_id" : validated_data["user_id"]},
+            {"$set" : {"last_location" : place["_id"]}})
+        print(id)
+        return place

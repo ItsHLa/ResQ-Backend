@@ -45,10 +45,6 @@ class PasswordManager(ABC):
         .has().symbols()
         print("inside", schema.validate(value))
         return schema.validate(value)
-    
-    
-    
-    
 
 @receiver(post_save, sender=User)
 def save_password_history(sender, instance, created, **kwargs):

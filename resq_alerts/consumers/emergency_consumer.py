@@ -32,9 +32,6 @@ class EmergencyAlert(AsyncWebsocketConsumer):
         
         is_auth = await sync_to_async(lambda: user.is_authenticated)()
         is_emergency = await sync_to_async(user.has_role)("emergency")
-        print(is_auth)
-        print(is_emergency)
-        print((not is_auth) or (not is_emergency))
         
         if (not is_auth) or (not is_emergency):
             await self.send(

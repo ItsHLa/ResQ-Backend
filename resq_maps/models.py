@@ -1,7 +1,25 @@
 from pymongo import GEOSPHERE
 from mongo_utils.pymongo_manager import PyMongoManager
+from utils.open_street_api import NominatimReverse
 
 class PlacesManager(PyMongoManager):
+    
+    def find_in_db(self, lat, lon):
+        place = resqPlaces.find_one(query={
+                "lat":f"{lat}",
+                "lon":f"{lon}"
+            })
+        return place
+    
+    def get_from_api(self, lat, lon):
+        lat=round(lat,7) 
+        lon= round(lon,7)
+        response = NominatimReverse.get_response(lat, lon)
+        print(response)
+        response["coordinates"] = [float(response["lat"]),float(response["lon"])]
+        result = resqPlaces.create(response)
+        place = resqPlaces.find_one({"_id" : result.inserted_id})
+        return place
     
     def get_places_types(self):
         return resqPlaces.collection.distinct("type")

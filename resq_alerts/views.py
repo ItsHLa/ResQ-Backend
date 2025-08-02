@@ -2,6 +2,9 @@ from bson import ObjectId
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 from rest_framework.response import Response
+
+from resq_alerts.serializers.location_serializers import LocationTrackingSerializer
+
 from resq_alerts.models.emergency_type_models import resqEmergency
 from resq_alerts.models.resq_report_model import resqReports
 from resq_alerts.serializers.reporter_serializers import GetReporterSerializer
@@ -10,7 +13,7 @@ from utils.status import Status
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from .serializers import  TeamStatusSerializer
-# Create your views here.
+
 
 class EmergencyTypes(APIView):
     
@@ -46,3 +49,21 @@ class AlertDetailsView(APIView):
         info = resqReports.find_one({"location_id" : ObjectId(id)})
         serializer = GetReporterSerializer(info,many=False)
         return Response(serializer.data,status=Status.OK)
+
+
+class LocationTrackingView(APIView):
+    permission_classes = [IsAuthenticated]
+    def get(self, request, *args, **kwargs):
+        pass
+
+    def post(self, request, *args, **kwargs):
+        data = request.data
+        user_id = request.user.id
+        serializer = LocationTrackingSerializer(data=data)
+        if serializer.is_valid():
+            serializer.validated_data["user_id"] = user_id
+            serializer.save()
+            return Response({"msg":"Success"},status=Status.OK)
+        else:
+            return Response({"msg":"Failed"},status=Status.BAD_REQUEST)
+        
