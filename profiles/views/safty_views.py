@@ -1,5 +1,5 @@
 from profiles.serializers.profile_serializer import ProfileSerializer
-from profiles.serializers.safty_serializer import SaftySerializer
+from profiles.serializers.safty_serializer import SaftySerializer, UserStatusSerializer
 from utils.status import Status
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
@@ -72,4 +72,10 @@ class MarkSafeView(APIView):
             return Response({"status" : "success"}, status=Status.OK)
         else:
             return Response(serializers.errors,status=Status.BAD_REQUEST)
+        
+    def get(self, request):
+        id = request.user.id
+        user_profile = profiles.find_one({"user_id" : id},{"_id":0, "is_marked_safe":1, "last_location" : 1 })
+        serializer = UserStatusSerializer(user_profile)
+        return Response(serializer.data, status=Status.OK)
     

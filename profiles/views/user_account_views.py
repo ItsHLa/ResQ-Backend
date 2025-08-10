@@ -1,6 +1,7 @@
 from rest_framework.response import Response
 from authenticate.models import User
 from authenticate.serializers.user_info_serializer import UserInfoSerializer
+from profiles.serializers.profile_serializer import ProfileSerializer
 from utils.encryption_helper import EncryptorHelper
 from utils.status import Status
 from rest_framework.views import APIView
@@ -38,23 +39,24 @@ class UserInfoView(APIView):
         search_query = request.GET.get("q",None)
         if not search_query:
             return Response({"error" : "Search query Cant be empty"}, status=Status.OK)
-        print(search_query)
+      
         close_ids = list(profiles.find_one(
             query={"user_id" : id},
             projection={"my_safty" : 1}
         )["my_safty"])
-        print(id)
-        print(close_ids)
-        users = User.objects.filter(
+
+        users_ids = list(User.objects.filter(
             Q(username__icontains=search_query) |
             Q(first_name__icontains=EncryptorHelper().encrypt_data(search_query)) |
             Q(last_name__icontains=EncryptorHelper().encrypt_data(search_query))
         ).exclude(
-            Q(pk=request.user.id) |
-            Q(is_superuser = True) |
-            Q(pk__in =close_ids)
+            # Q(pk=request.user.id) |
+            # Q(is_superuser = True) |
+            # Q(pk__in =close_ids)
             
-        )
+        ).values_list("pk", flat = True))
+        print(users_ids)
+        users = profiles.find({"user_id" : {"$in" : users_ids},}, {"user_id" : 1, "photo_url":1})
        
-        serializer = UserInfoSerializer(users, many=True)
+        serializer = ProfileSerializer(users, many=True)
         return Response(serializer.data, status=Status.OK)

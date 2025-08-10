@@ -43,6 +43,6 @@ def create_profile(sender, created, instance, **kwargs):
         data = {
             "user_id":instance.id,
             "photo_url":str(settings.DEFAULT_PROFILE_PHOTO_URL),
-            "is_marked_safe" : False,
+            "is_marked_safe" : None,
             "my_safty" : []}
         profiles.create(data)

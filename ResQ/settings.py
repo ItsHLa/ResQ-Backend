@@ -291,12 +291,6 @@ CELERY_BEAT_SCHEDULE = {
     },
 }
 
-# CELERY_BEAT_SCHEDULE = {
-#     'example-task': {
-#         'task': 'resq_notification.tasks.usgs_alerts',
-#         'schedule': 60.0,
-#     },
-# }
 
 ## ALL AUTH
 

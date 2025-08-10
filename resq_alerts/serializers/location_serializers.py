@@ -4,6 +4,7 @@ from utils.encryption_serializer import SerializerBaseEncryptedSerializer
 from utils.open_street_api import NominatimReverse
 from .team_serializers import TeamSerializer
 from resq_alerts.models.resq_report_model import resqReports
+from resq_alerts.models.alert_model import resqAlerts
 from resq_maps.models import resqPlaces
 from profiles.models import profiles
 
@@ -25,14 +26,14 @@ class LocationSerializer(SerializerBaseEncryptedSerializer):
     team_status = serializers.CharField(required=False)
     tags = serializers.ListField(required=False)
     team = serializers.ListField(child=TeamSerializer(), required=False)
-    damaged_users = serializers.SerializerMethodField(required=False)
+    damaged_users = serializers.IntegerField(required=False)
+    users_status_not_safe = serializers.IntegerField(required=False)
+    users_status_unknown = serializers.IntegerField(required=False)
     updated_at = serializers.DateTimeField(required=False)
+        
     
-    def get_damaged_users(self, obj):
-        return resqReports.get_damage_user(obj["location"]["_id"])
-    
-    # def get_team_status(self, obj): 
-    #     return TeamStatus(obj["status"]).name.replace("_", " ").title()
+   
+        
     
     def get_location(self, obj):
         location = obj["location"]

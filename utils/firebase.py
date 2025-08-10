@@ -13,14 +13,21 @@ class FireBase:
                 notification=messaging.Notification(
                     title=title,
                     body=body
+                    
                 ),
                 topic=topic,
+                data={
+                    'hasActions': 'true',
+                    'action1': 'Safe',
+                    'action2': 'SOS',},
                 android=messaging.AndroidConfig(
                     priority='high',
                     notification=messaging.AndroidNotification(
                         channel_id='high_importance_channel',  # Required for Android 8+
-                        sound='default'
+                        sound='default',
+                        
                     )
+                    
                 ),
                 apns=messaging.APNSConfig(
                     payload=messaging.APNSPayload(

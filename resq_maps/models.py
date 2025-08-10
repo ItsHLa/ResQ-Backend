@@ -6,14 +6,13 @@ class PlacesManager(PyMongoManager):
     
     def find_in_db(self, lat, lon):
         place = resqPlaces.find_one(query={
-                "lat":f"{lat}",
-                "lon":f"{lon}"
+                "lat":{"$regex" : f"{lat}"},
+                "lon":{"$regex" : f"{lon}"},
+                
             })
         return place
     
     def get_from_api(self, lat, lon):
-        lat=round(lat,7) 
-        lon= round(lon,7)
         response = NominatimReverse.get_response(lat, lon)
         print(response)
         response["coordinates"] = [float(response["lat"]),float(response["lon"])]
@@ -34,7 +33,7 @@ class PlacesManager(PyMongoManager):
                 },
                 "distanceField": "distance",   
                 "spherical": True, 
-                "key" : "coordinates" # CHANGE HERE "location.coordinates"
+                "key" : "coordinates" 
                  
             }
         },

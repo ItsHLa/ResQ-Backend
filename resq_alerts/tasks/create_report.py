@@ -4,7 +4,7 @@ from resq_alerts.serializers.reporter_serializers import ReporterSerializer
 from utils.open_street_api import NominatimReverse
 from resq_maps.models import resqPlaces
 from datetime import datetime
-
+from profiles.models import profiles
 from celery import shared_task
 from django.core.cache import cache
 
@@ -14,8 +14,8 @@ from asgiref.sync import async_to_sync
 
 @shared_task
 def create_report(data, user):
-    lat=round(data.pop("lat"),7)
-    lon=round(data.pop("lon"),7)
+    lat=data.pop("lat")
+    lon=data.pop("lon")
 
     key = f"{lat}_{lon}"
     cache_key = cache.get(key)
@@ -28,6 +28,9 @@ def create_report(data, user):
         place = resqPlaces.find_one({"_id" : ObjectId(cache_key)})
     else:
         place = resqPlaces.find_in_db(lat,lon)
+        
+        if(place):
+            print("FOUND DB")
         if not place:
             print("NOT FOUND DB")
             place = resqPlaces.get_from_api(lat,lon)
@@ -35,7 +38,15 @@ def create_report(data, user):
     id = str(place["_id"])
     cache.set(key, id, timeout=86400)          
     emergency = resqEmergency.get_emergency_type(data)
-    print(list(emergency))
+    
+    status_unknown = len(profiles.find({"last_location" : place["_id"], "is_marked_safe" : None }).distinct("user_id"))
+    status_not_safe =  len(profiles.find({"last_location" : place["_id"], "is_marked_safe" : False }).distinct("user_id"))
+    damaged_users = status_unknown + status_not_safe
+    
+    print(damaged_users)
+    print(f"status_not_safe: {status_not_safe}")
+    print(f"status_unknown: {status_unknown}")
+    
     alert = {
         "emergency_type": data["emergency_type"],
         "tags": emergency.get("tags", [])
@@ -56,6 +67,9 @@ def create_report(data, user):
     
     alertSerializer = AlertSerializer(data=alert)
     if alertSerializer.is_valid():
+        alertSerializer.validated_data["damaged_users"]= damaged_users
+        alertSerializer.validated_data["users_status_not_safe"]= status_not_safe
+        alertSerializer.validated_data["users_status_unknown"]= status_unknown
         alertSerializer.validated_data["location"] = {
         "_id": ObjectId(id),
         'coordinates': place["coordinates"],

@@ -20,6 +20,7 @@ class LoginView(APIView):
                 if not audit:
                     return Response({"msg" : "Something Went Wrong, Try Again Later..."}, status=Status.BAD_REQUEST)
                 tokens = JWTTokens.genarate_tokens(user)
+                user.is_active = True
                 return Response({
                         "msg" : f" Hello {user.username} ",
                         'refresh':tokens["refresh"],

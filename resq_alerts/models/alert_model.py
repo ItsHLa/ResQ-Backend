@@ -21,26 +21,20 @@ class TeamStatus(Enum):
 
 class AlertManager(PyMongoManager):
     
-    def is_in_list(self, list1, list2):
-        print(set(list1) & set(list2))
-        return bool(set(list1) & set(list2))
-
-    def categorize_situation(self, tags):
+   
+    def categorize_situation(self, rank):
+        
+        if rank == 0:
+            return "Safe"
    
         emergency_levels = {
         3: "Critical",
         2: "Moderate",
         1: "Low",
-        0: "Safe"}
-
-        for level in sorted(emergency_levels.keys(), reverse=True):
-            emergency_tags = resqEmergency.get_emergency_type_by_code(level)
-            print(emergency_tags)
-            print(tags)
-            if self.is_in_list(emergency_tags, tags):
-                return emergency_levels[level]
-
-        return "Unknown"  
+        0: "Low"}
+        indx= round(rank)%3
+        print(indx)
+        return emergency_levels[indx] 
             
     def get_alert_info(self, id):
         return self.collection.find_one({"_id" : ObjectId(id)},{
@@ -49,21 +43,26 @@ class AlertManager(PyMongoManager):
             "num_members" :1,
             "team" : 1
         })
-    
-    def create_alert(self, data): 
-        damaged_users = resqReports.get_damage_user(id =  data["location"]["_id"])
-        avg = resqReports.get_avg(id= data["location"]["_id"]).get("avg_danger", 0)
-        rank = (avg* 0.5)  + (damaged_users * 0.3) + (TeamStatus.NO_TEAM_ON_SITE.code * 0.2)
-        categorize = self.categorize_situation(data["emergency_type"])
         
+
+    def create_alert(self, data): 
+        
+        avg = resqReports.get_avg(id= data["location"]["_id"]).get("avg_danger", 0)
+        rank = (avg* 0.5)  + (data["damaged_users"] * 0.3) + (TeamStatus.NO_TEAM_ON_SITE.code * 0.2)
+        categorize = self.categorize_situation(rank) 
+        print(categorize)
         update = {
                 "$inc" : {
                     "total_count" : 1,
-                    "rank": rank },
+                     },
                 "$addToSet" :{
                     "tags" :{ "$each": data["tags"] }},
                 "$set" :{
+                    "rank": rank,
                     "danger_level" : categorize,
+                    "damaged_users" : data["damaged_users"],
+                    "users_status_not_safe" : data["users_status_not_safe"],
+                    "users_status_unknown" : data["users_status_unknown"],
                     "updated_at" : datetime.now()},
                 "$setOnInsert" : {
                     "team_status" : TeamStatus.NO_TEAM_ON_SITE.formate_name,
@@ -140,7 +139,7 @@ class AlertManager(PyMongoManager):
                     "coordinates": coordinates
                 },
                 "distanceField": "distance",  
-                "maxDistance": max_distance,  
+                # "maxDistance": max_distance,  
                 "spherical": True,
                 "key" : "location.coordinates"  ,
                 "query": {"tags": {"$in": skills}}
@@ -162,7 +161,8 @@ class AlertManager(PyMongoManager):
                 "location" :1,
                 "danger_level" : 1,
                 "tags": 1,
-                "updated_at":1
+                "updated_at":1,
+                "rank":1
             }
         }
     ]

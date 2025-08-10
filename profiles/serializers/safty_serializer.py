@@ -3,6 +3,15 @@ from authenticate.models import User
 from authenticate.serializers.user_info_serializer import UserInfoSerializer
 from profiles.models import  profiles
 from utils.status import Status
+from resq_maps.models import resqPlaces
+
+class UserStatusSerializer(serializers.Serializer):
+    is_marked_safe = serializers.BooleanField(required=False)
+    last_location = serializers.SerializerMethodField(required=False)
+    
+    def get_last_location(self, obj):
+        place = resqPlaces.find_one( {"_id" : obj["last_location"]})["display_name"]
+        return place
 
 class SaftySerializer(serializers.Serializer):
     
@@ -17,6 +26,8 @@ class SaftySerializer(serializers.Serializer):
     def get_user(self, obj):
         user = User.objects.get(pk= obj["user_id"])
         return UserInfoSerializer(user).data
+    
+    
     
     def add_to_my_safty(self, user, validated_data):
         print(validated_data)
