@@ -49,7 +49,7 @@ class MySafetyView(APIView):
             {
                 "user_id" : 1, 
                 "photo_url" : 1,
-                "is_marked_safe": 1
+                "status": 1
             }
         )
                
@@ -65,7 +65,7 @@ class MarkSafeView(APIView):
         user = request.user
         serializers = SaftySerializer(data=data)
         if serializers.is_valid():
-            serializers.mark_safe(
+            serializers.mark_status(
                 user=user.id,
                 validated_data=serializers.validated_data
             )

@@ -16,7 +16,7 @@ urlpatterns = [
     path("safty/remove/", safty_views.MySafetyView.as_view(), name="remove_close_user"),
     path("safty/", safty_views.MySafetyView.as_view(), name="mark_safe_to_close_users"),
     path("user/status/", safty_views.MarkSafeView.as_view(), name="mark_safe_to_close_users"),
-    path("mark/safe/", safty_views.MarkSafeView.as_view(), name="mark_safe"),
+    path("mark/status/", safty_views.MarkSafeView.as_view(), name="mark_safe"),
     path("update/personal/info/", profile_views.ProfileDetailsView.as_view(), name="update_personal_info"),
 ]
 
