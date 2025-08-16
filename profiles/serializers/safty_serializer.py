@@ -14,7 +14,9 @@ class UserStatusSerializer(serializers.Serializer):
         return place
 
 class SaftySerializer(serializers.Serializer):
-    user_id = serializers.IntegerField(write_only = True)
+    user_id = serializers.IntegerField(
+        required=False,
+        write_only = True)
     user = serializers.SerializerMethodField(required = False)
     my_safty = serializers.ListField(
         required=False,
