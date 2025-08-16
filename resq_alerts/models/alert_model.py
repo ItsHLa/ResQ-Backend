@@ -1,17 +1,21 @@
 from datetime import datetime
-
 from enum import Enum
+import numpy as np
 from profiles.models import profiles
 from bson import ObjectId
 from mongo_utils.pymongo_manager import PyMongoManager
 from .resq_report_model  import resqReports
 from .emergency_type_models  import resqEmergency
+from profiles.models import profiles
+import math 
+
+
 
 class TeamStatus(Enum):
-    TEAM_HANDLED_SITE = 0.0
-    TEAM_ON_SITE = 1.0
-    TEAM_NEED_BACKUP = 2.0
-    NO_TEAM_ON_SITE = 3.0
+    TEAM_HANDLED_SITE = 0
+    TEAM_ON_SITE = -2.0
+    TEAM_NEED_BACKUP = 1
+    NO_TEAM_ON_SITE = 0.5
     def __init__(self, code):
         self.code = code
         
@@ -21,34 +25,57 @@ class TeamStatus(Enum):
 
 class AlertManager(PyMongoManager):
     
-   
-    def categorize_situation(self, rank):
-        
-        if rank == 0:
-            return "Safe"
-   
-        emergency_levels = {
-        3: "Critical",
-        2: "Moderate",
-        1: "Low",
-        0: "Low"}
-        indx= round(rank)%3
-        print(indx)
-        return emergency_levels[indx] 
-            
-    def get_alert_info(self, id):
-        return self.collection.find_one({"_id" : ObjectId(id)},{
-            "id" :1,
-            "info" :1,
-            "num_members" :1,
-            "team" : 1
-        })
-        
 
+    def calculate_rank(self, id, team_status):
+    # 1. Get avg_danger between [0-10]
+        avg_danger = max(0, min(resqReports.get_avg(id=id).get("avg_danger", 0),10))
+        
+    # 2. Calculate damaged_users
+        unknown_users = len(profiles.find({"last_location": id, "status": "Unknown"}).distinct("user_id"))
+        unsafe_users = len(profiles.find({"last_location": id, "status": "UnSafe"}).distinct("user_id"))
+        damaged_users = unknown_users + unsafe_users
+        
+    # 3. Normalize damaged_users to damaged_weight
+        damaged_weight = math.log10(1 + damaged_users)
+        
+    # 4. Calculate Rank
+        rank = max(0, min(
+        avg_danger * 0.6 +       # weight 60%  for avg_danger
+        damaged_weight * 0.3 +   # weight 30%  for damaged_weight
+        team_status * 0.1,       # weight 10% for team_status
+        10
+    ))
+    
+        return round(rank, 2), str(damaged_users)  
+     
+    def categorize_situation(self, rank): 
+        
+        if ( 8 < rank <= 10 ):
+            return "Critical"  
+        if ( 6 < rank <= 8 ):
+            return "High"
+        if ( 3 < rank <= 6 ):
+            return "Moderate"
+        if ( rank <= 3 ):
+            return "Low"
+                   
+    def get_damaged_users(self, id):
+        pipeline = [
+        {"$match": {
+            "last_location" : id,
+            "status": {"$in": ["Unknown", "UnSafe"]}}},
+        {"$project": {
+            "_id" : 1,
+            "photo_url" : 1,
+            "status": 1,
+           "user_id" : 1}
+        }]
+        return profiles.aggregate(pipeline)
+        
     def create_alert(self, data): 
         
-        avg = resqReports.get_avg(id= data["location"]["_id"]).get("avg_danger", 0)
-        rank = (avg* 0.5)  + (data["damaged_users"] * 0.3) + (TeamStatus.NO_TEAM_ON_SITE.code * 0.2)
+        rank , damaged_users = self.calculate_rank(id=data["location"]["_id"],
+                                                   team_status=TeamStatus.NO_TEAM_ON_SITE.code)
         categorize = self.categorize_situation(rank) 
         print(categorize)
         update = {
@@ -60,10 +87,7 @@ class AlertManager(PyMongoManager):
                 "$set" :{
                     "rank": rank,
                     "danger_level" : categorize,
-                    "damaged_users" : data["damaged_users"],
-                    "users_status_not_safe" : data["users_status_not_safe"],
-                    "users_status_unknown" : data["users_status_unknown"],
-                    "updated_at" : datetime.now()},
+                    "damaged_users" :  damaged_users},
                 "$setOnInsert" : {
                     "team_status" : TeamStatus.NO_TEAM_ON_SITE.formate_name,
                     "location" : data["location"],
@@ -88,15 +112,24 @@ class AlertManager(PyMongoManager):
         return self.update(query,updated_data,upsert)
     
     def _add_team_member(self, data):
+        id = ObjectId(data["id"])
+        location = ObjectId(data["location_id"])
+        rank, damaged_user = self.calculate_rank(
+            id= location ,
+            team_status= TeamStatus.TEAM_ON_SITE.code
+        )
+        danger_level = self.categorize_situation(rank)
+        print(rank)
         skills = profiles.get_skills(data["user"])
         query= {
-               "_id":ObjectId(data["id"]),
+               "_id":id,
                "team.user": {"$ne":data["user"]},
                "$expr":{"$lt":[{"$size":"$team"},"$num_members"]}}
         data= {
-            "$inc" : {"rank" : -0.4},
             "$set" : {
-            
+            "damaged_users" : damaged_user,
+            "rank" : rank,
+            "danger_level" : danger_level,
             "team_status" :TeamStatus.TEAM_ON_SITE.formate_name},
                 "$addToSet" : {
                    "team":
@@ -126,8 +159,8 @@ class AlertManager(PyMongoManager):
         data = {"$set":{
             "tags" : [],
             "team_status" :TeamStatus.TEAM_ON_SITE.formate_name,
-            "rank": TeamStatus.TEAM_HANDLED_SITE.code,
-            "danger_level":"Under Control"}}
+            "rank" : TeamStatus.TEAM_HANDLED_SITE.code,
+            "danger_level" : "Under Control"}}
         return query,data
         
     def get_nearby_alerts(self, skills, coordinates, max_distance=5000, limit=50):
@@ -162,7 +195,10 @@ class AlertManager(PyMongoManager):
                 "danger_level" : 1,
                 "tags": 1,
                 "updated_at":1,
-                "rank":1
+                "damaged_users":1,
+                "rank":1,
+                "num_members" :1,
+                "team" : 1
             }
         }
     ]

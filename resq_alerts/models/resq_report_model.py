@@ -23,27 +23,6 @@ class ReportManager(PyMongoManager):
        
         return  len(self.find({"location_id" : id}).distinct("user"))
     
-    def create(self, data):
-        update={
-            "$inc":{
-                "report_danger_level" : data["report_danger_level"],
-            },
-            "$addToSet" :{
-                "emergency_type" : {"$each" : data["emergency_type"]}
-            },
-            "$set" : {
-                "updated_at" :datetime.now() },
-            "$setOnInsert":{
-                "location_id" : data["location_id"],
-                "user" : data["user"],
-                "created_at" : datetime.now()
-            }
-        }
-        return self.update(
-            {
-                "location_id" : data["location_id"],
-                "user" : data["user"]},
-            update
-        )
+    
 
 resqReports = ReportManager(collection_name="resq_reports")

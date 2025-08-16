@@ -3,9 +3,6 @@ from rest_framework import serializers
 from authenticate.models import User
 from authenticate.serializers import UserInfoSerializer
 from mongo_utils.object_id_field import ObjectIdField
-from django.core.files.storage import default_storage
-
-from utils.encryption_helper import EncryptorHelper
 from utils.img_bb_helper import IMGBBHelper
 from utils.status import Status
 from profiles.models import  profiles
@@ -20,7 +17,6 @@ class ProfileSerializer(SerializerBaseEncryptedSerializer):
     chronic_medications = serializers.ListField(required=False)
     skills = serializers.ListField(required=False)
 
-        
     def update_profile(self, user, validated_data, **kwarg):
         profile = profiles.update(
             filter = {"user_id": user},

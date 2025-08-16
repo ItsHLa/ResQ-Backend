@@ -1,23 +1,24 @@
+from datetime import datetime
 from rest_framework import serializers
 from mongo_utils.object_id_field import ObjectIdField
+from profiles.serializers.profile_serializer import ProfileSerializer
 from utils.encryption_serializer import SerializerBaseEncryptedSerializer
-from authenticate.serializers import UserInfoSerializer
 from authenticate.models import User
 from resq_alerts.models.resq_report_model import resqReports
+from profiles.models import profiles
 
 class BaseUserSerializer:
     def get_user_info(self, user_id):
         if "Anonymous" in str(user_id):
             return user_id
         try:
-            user = User.objects.get(id=user_id)
-            return UserInfoSerializer(user).data
+            profile = profiles.find_one({"user_id" : user_id})
+            return ProfileSerializer(profile).data
         except User.DoesNotExist:
             return {"error": "User not found"}
 
 class GetReporterSerializer(SerializerBaseEncryptedSerializer, BaseUserSerializer):
     ENCRYPTED_FIELDS = ['emergency_type']
-    
     
     id = ObjectIdField(source="_id",required=False)
     user = serializers.SerializerMethodField()
@@ -31,6 +32,7 @@ class GetReporterSerializer(SerializerBaseEncryptedSerializer, BaseUserSerialize
         return self.get_user_info(obj["user"])
     
 class ReporterSerializer(SerializerBaseEncryptedSerializer, BaseUserSerializer):
+    
     ENCRYPTED_FIELDS = ['emergency_type']
     
     user = serializers.JSONField(required=False)
@@ -42,4 +44,6 @@ class ReporterSerializer(SerializerBaseEncryptedSerializer, BaseUserSerializer):
     sent_at = serializers.DateTimeField()
     
     def create(self, validated_data):
+        validated_data["created_at"] = datetime.now()
         return resqReports.create(validated_data)
+    

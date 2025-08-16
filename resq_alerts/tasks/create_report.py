@@ -39,13 +39,6 @@ def create_report(data, user):
     cache.set(key, id, timeout=86400)          
     emergency = resqEmergency.get_emergency_type(data)
     
-    status_unknown = len(profiles.find({"last_location" : place["_id"], "is_marked_safe" : None }).distinct("user_id"))
-    status_not_safe =  len(profiles.find({"last_location" : place["_id"], "is_marked_safe" : False }).distinct("user_id"))
-    damaged_users = status_unknown + status_not_safe
-    
-    print(damaged_users)
-    print(f"status_not_safe: {status_not_safe}")
-    print(f"status_unknown: {status_unknown}")
     
     alert = {
         "emergency_type": data["emergency_type"],
@@ -67,9 +60,6 @@ def create_report(data, user):
     
     alertSerializer = AlertSerializer(data=alert)
     if alertSerializer.is_valid():
-        alertSerializer.validated_data["damaged_users"]= damaged_users
-        alertSerializer.validated_data["users_status_not_safe"]= status_not_safe
-        alertSerializer.validated_data["users_status_unknown"]= status_unknown
         alertSerializer.validated_data["location"] = {
         "_id": ObjectId(id),
         'coordinates': place["coordinates"],

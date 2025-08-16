@@ -2,7 +2,9 @@ from bson import ObjectId
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 from rest_framework.response import Response
-
+from profiles.serializers.profile_serializer import ProfileSerializer
+from profiles.serializers.safty_serializer import SaftySerializer
+from resq_alerts.models.alert_model import resqAlerts
 from resq_alerts.serializers.location_serializers import LocationTrackingSerializer
 
 from resq_alerts.models.emergency_type_models import resqEmergency
@@ -21,7 +23,6 @@ class EmergencyTypes(APIView):
         types = resqEmergency.find({},{"description" : 1 , "emergency_type" : 1})
         serializer = EmergencyTypeSerializer(types, many=True)
         return Response(serializer.data,status=Status.OK)
-
 
 class AlertDetailsView(APIView):
     permission_classes=[IsAuthenticated]
@@ -50,11 +51,8 @@ class AlertDetailsView(APIView):
         serializer = GetReporterSerializer(info,many=False)
         return Response(serializer.data,status=Status.OK)
 
-
 class LocationTrackingView(APIView):
     permission_classes = [IsAuthenticated]
-    def get(self, request, *args, **kwargs):
-        pass
 
     def post(self, request, *args, **kwargs):
         data = request.data
@@ -66,4 +64,26 @@ class LocationTrackingView(APIView):
             return Response({"msg":"Success"},status=Status.OK)
         else:
             return Response({"msg":"Failed"},status=Status.BAD_REQUEST)
-        
+
+class DamagedUsersView(APIView):
+    permission_classes = [IsAuthenticated]
+    
+    def post(self, request):
+        data = request.data
+        seriaizer = SaftySerializer(data = data)
+        if seriaizer.is_valid():
+            seriaizer.mark_status(
+                user=seriaizer.validated_data["user_id"],
+                validated_data={"status" : "Resqued"})
+            return Response({"status" : "Success"},status=Status.OK)
+        return Response(seriaizer.errors,status=Status.BAD_REQUEST)         
+            
+    def get(self,request):
+        search_query = request.GET.get("q",None)
+        if not search_query:
+            return Response({"error" : "Search query Cant be empty"}, status=Status.OK)
+        users = resqAlerts.get_damaged_users(
+            id=ObjectId(search_query))
+        serializer = SaftySerializer(users, many=True)
+        return Response(serializer.data,status=Status.OK)
+          

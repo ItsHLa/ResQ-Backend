@@ -23,7 +23,6 @@ class MySafetyView(APIView):
         else:
             return Response(serializers.errors,status=Status.BAD_REQUEST)
         
-    
     def delete(self, request):
         data = request.data
         user = request.user
@@ -56,7 +55,6 @@ class MySafetyView(APIView):
         serializer = SaftySerializer(close,many=True)
         return Response(serializer.data,status=Status.OK)
      
-
 class MarkSafeView(APIView):
     permission_classes=[IsAuthenticated]
     
@@ -75,7 +73,7 @@ class MarkSafeView(APIView):
         
     def get(self, request):
         id = request.user.id
-        user_profile = profiles.find_one({"user_id" : id},{"_id":0, "is_marked_safe":1, "last_location" : 1 })
+        user_profile = profiles.find_one({"user_id" : id},{"_id":0, "status":1, "last_location" : 1 })
         serializer = UserStatusSerializer(user_profile)
         return Response(serializer.data, status=Status.OK)
     

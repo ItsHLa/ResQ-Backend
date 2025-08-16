@@ -25,16 +25,11 @@ class LocationSerializer(SerializerBaseEncryptedSerializer):
     danger_level = serializers.CharField(required=False)
     team_status = serializers.CharField(required=False)
     tags = serializers.ListField(required=False)
-    team = serializers.ListField(child=TeamSerializer(), required=False)
+    num_members = serializers.IntegerField()
+    team = serializers.ListField(child = TeamSerializer(required=False),required=False )
     damaged_users = serializers.IntegerField(required=False)
-    users_status_not_safe = serializers.IntegerField(required=False)
-    users_status_unknown = serializers.IntegerField(required=False)
     updated_at = serializers.DateTimeField(required=False)
         
-    
-   
-        
-    
     def get_location(self, obj):
         location = obj["location"]
         distance = obj["distance"]

@@ -5,16 +5,21 @@ from rest_framework import serializers
 from resq_alerts.models.alert_model import resqAlerts
 
 class TeamSerializer(SerializerBaseEncryptedSerializer, BaseUserSerializer):
-    user_id = serializers.SerializerMethodField()
+    user = serializers.SerializerMethodField()
     role = serializers.ListField(child=serializers.CharField())
     joined_at = serializers.DateTimeField()
     
-    def get_user_id(self, obj):
-        return self.get_user_info(obj["user"])
+    def get_user(self, obj):
+        data = self.get_user_info(obj.get("user"))
+        user = data.get("user")
+        user["photo_url"] = data.get("photo_url")
+        user.pop("email")
+        user.pop("role")
+        return user
     
-
 class TeamStatusSerializer(serializers.Serializer):
     id = serializers.CharField()
+    location_id = serializers.CharField()
     status = serializers.ChoiceField(choices=[
         "Team Handled Site",
         "Team On Site",

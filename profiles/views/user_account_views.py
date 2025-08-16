@@ -31,7 +31,6 @@ class UserInfoView(APIView):
                 validated_data=serializer.validated_data):
                 instance = serializer.save()
                 return Response(serializer.data, status=Status.OK)
-
         return Response(serializer.errors, status=Status.BAD_REQUEST)
     
     def get(self, request): 
@@ -50,11 +49,10 @@ class UserInfoView(APIView):
             Q(first_name__icontains=EncryptorHelper().encrypt_data(search_query)) |
             Q(last_name__icontains=EncryptorHelper().encrypt_data(search_query))
         ).exclude(
-            # Q(pk=request.user.id) |
-            # Q(is_superuser = True) |
-            # Q(pk__in =close_ids)
-            
-        ).values_list("pk", flat = True))
+            Q(pk=request.user.id) |
+            Q(is_superuser = True) |
+            Q(pk__in =close_ids)
+            ).values_list("pk", flat = True))
         print(users_ids)
         users = profiles.find({"user_id" : {"$in" : users_ids},}, {"user_id" : 1, "photo_url":1})
        
