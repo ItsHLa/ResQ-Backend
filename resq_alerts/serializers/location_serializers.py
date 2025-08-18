@@ -28,6 +28,7 @@ class LocationSerializer(SerializerBaseEncryptedSerializer):
     num_members = serializers.IntegerField()
     team = serializers.ListField(child = TeamSerializer(required=False),required=False )
     damaged_users = serializers.IntegerField(required=False)
+    total_count = serializers.IntegerField(required=False)
     updated_at = serializers.DateTimeField(required=False)
         
     def get_location(self, obj):

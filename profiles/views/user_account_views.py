@@ -2,6 +2,7 @@ from rest_framework.response import Response
 from authenticate.models import User
 from authenticate.serializers.user_info_serializer import UserInfoSerializer
 from profiles.serializers.profile_serializer import ProfileSerializer
+from profiles.serializers.safty_serializer import SaftySerializer
 from utils.encryption_helper import EncryptorHelper
 from utils.status import Status
 from rest_framework.views import APIView
@@ -54,7 +55,7 @@ class UserInfoView(APIView):
             Q(pk__in =close_ids)
             ).values_list("pk", flat = True))
         print(users_ids)
-        users = profiles.find({"user_id" : {"$in" : users_ids},}, {"user_id" : 1, "photo_url":1})
+        users = profiles.find({"user_id" : {"$in" : users_ids},}, {"user_id" : 1, "photo_url":1,"status":1})
        
-        serializer = ProfileSerializer(users, many=True)
+        serializer = SaftySerializer(users, many=True)
         return Response(serializer.data, status=Status.OK)

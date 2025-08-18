@@ -74,7 +74,7 @@ class DamagedUsersView(APIView):
         if seriaizer.is_valid():
             seriaizer.mark_status(
                 user=seriaizer.validated_data["user_id"],
-                validated_data={"status" : "Resqued"})
+                validated_data={"status" : "Rescued"})
             return Response({"status" : "Success"},status=Status.OK)
         return Response(seriaizer.errors,status=Status.BAD_REQUEST)         
             

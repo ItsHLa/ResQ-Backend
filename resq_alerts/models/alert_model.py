@@ -196,6 +196,7 @@ class AlertManager(PyMongoManager):
                 "tags": 1,
                 "updated_at":1,
                 "damaged_users":1,
+                "total_count" : 1,
                 "rank":1,
                 "num_members" :1,
                 "team" : 1
