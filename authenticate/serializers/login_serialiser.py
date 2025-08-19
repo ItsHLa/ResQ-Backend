@@ -12,6 +12,8 @@ class LoginSerializer(SerializerBaseEncryptedSerializer):
     email = serializers.EmailField()
     password = serializers.CharField()
     
+
+    
     def audit_login(self, user, request):
         return AuthAuditing.objects.audit(
             request=request,
