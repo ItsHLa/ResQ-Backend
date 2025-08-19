@@ -73,7 +73,7 @@ class AlertManager(PyMongoManager):
         return profiles.aggregate(pipeline)
         
     def create_alert(self, data): 
-        
+        print(datetime.now())
         rank , damaged_users = self.calculate_rank(id=data["location"]["_id"],
                                                    team_status=TeamStatus.NO_TEAM_ON_SITE.code)
         categorize = self.categorize_situation(rank) 
@@ -87,7 +87,9 @@ class AlertManager(PyMongoManager):
                 "$set" :{
                     "rank": rank,
                     "danger_level" : categorize,
+                    "updated_at":datetime.now(),
                     "damaged_users" :  damaged_users},
+                
                 "$setOnInsert" : {
                     "team_status" : TeamStatus.NO_TEAM_ON_SITE.formate_name,
                     "location" : data["location"],
@@ -183,6 +185,7 @@ class AlertManager(PyMongoManager):
             "$sort": {
                 "rank": -1,
                 "distance": 1,
+                "updated_at":1,
                 "member_count": 1, 
             }
         },

@@ -12,25 +12,32 @@ class BaseUserSerializer:
         if "Anonymous" in str(user_id):
             return user_id
         try:
-            profile = profiles.find_one({"user_id" : user_id})
-            return ProfileSerializer(profile).data
+            profile = profiles.find_one(
+                {"user_id" : user_id},
+                { "_id": 0,
+                "skills" : 0,})
+            data = ProfileSerializer(profile).data
+            data["user"].pop("email")
+            if("user" in data["user"].pop("role")):
+                data["user"].pop("phone_number")
+            return  data
         except User.DoesNotExist:
             return {"error": "User not found"}
 
 class GetReporterSerializer(SerializerBaseEncryptedSerializer, BaseUserSerializer):
     ENCRYPTED_FIELDS = ['emergency_type']
     
-    id = ObjectIdField(source="_id",required=False)
-    user = serializers.SerializerMethodField()
+    id = ObjectIdField(source="_id")
+    profile = serializers.SerializerMethodField()
     emergency_type = serializers.ListField(
         child=serializers.CharField(required=False),
         required=False
     )
-    updated_at = serializers.DateTimeField()
+    sent_at = serializers.DateTimeField(required=False)
     
-    def get_user(self, obj):
+    def get_profile(self, obj):
         return self.get_user_info(obj["user"])
-    
+       
 class ReporterSerializer(SerializerBaseEncryptedSerializer, BaseUserSerializer):
     
     ENCRYPTED_FIELDS = ['emergency_type']
@@ -46,4 +53,6 @@ class ReporterSerializer(SerializerBaseEncryptedSerializer, BaseUserSerializer):
     def create(self, validated_data):
         validated_data["created_at"] = datetime.now()
         return resqReports.create(validated_data)
+
+
     

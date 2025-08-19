@@ -44,13 +44,37 @@ class AlertDetailsView(APIView):
             return Response({"status" : "success"},status=Status.OK)
         else:
             return Response(serializer.errors,status=Status.BAD_REQUEST)
+    
+class UserReportsView(APIView):
+    permission_classes=[IsAuthenticated]
+    
+    def get(self, request):
+        user =request.user
+        print(id)
+        info = resqReports.find(
+            {
+                "$or" : [
+                {"user" : {'$regex' : str(user.id)}},
+                {"user" : user.id}]
+            }
+        )
         
-    def get(self,request):
-        id = request.query_params.get('id')
-        info = resqReports.find_one({"location_id" : ObjectId(id)})
-        serializer = GetReporterSerializer(info,many=False)
+        serializer = GetReporterSerializer(info,many=True)
+            
         return Response(serializer.data,status=Status.OK)
-
+    
+    def delete(self, request):
+        data = request.data
+        serializer = GetReporterSerializer(data=data)
+        if(serializer.is_valid()):
+            report_id = serializer.validated_data["id"]
+            print(report_id)
+            resqReports.delete({'_id' : report_id})
+            
+            return Response({"msg":"Success"},status=Status.OK)
+        else:
+            return Response({"error" : serializer.errors},status=Status.BAD_REQUEST)
+            
 class LocationTrackingView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -63,7 +87,7 @@ class LocationTrackingView(APIView):
             serializer.save()
             return Response({"msg":"Success"},status=Status.OK)
         else:
-            return Response({"msg":"Failed"},status=Status.BAD_REQUEST)
+            return Response({"error":"Failed"},status=Status.BAD_REQUEST)
 
 class DamagedUsersView(APIView):
     permission_classes = [IsAuthenticated]
@@ -86,4 +110,4 @@ class DamagedUsersView(APIView):
             id=ObjectId(search_query))
         serializer = SaftySerializer(users, many=True)
         return Response(serializer.data,status=Status.OK)
-          
+

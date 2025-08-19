@@ -52,7 +52,8 @@ class UserInfoView(APIView):
         ).exclude(
             Q(pk=request.user.id) |
             Q(is_superuser = True) |
-            Q(pk__in =close_ids)
+            Q(pk__in =close_ids) |
+            Q(is_active =False)
             ).values_list("pk", flat = True))
         print(users_ids)
         users = profiles.find({"user_id" : {"$in" : users_ids},}, {"user_id" : 1, "photo_url":1,"status":1})

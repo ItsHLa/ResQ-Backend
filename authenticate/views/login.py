@@ -19,8 +19,9 @@ class LoginView(APIView):
                 audit = serializer.audit_login(user=user,request=request)
                 if not audit:
                     return Response({"msg" : "Something Went Wrong, Try Again Later..."}, status=Status.BAD_REQUEST)
-                tokens = JWTTokens.genarate_tokens(user)
                 user.is_active = True
+                tokens = JWTTokens.genarate_tokens(user)
+                
                 return Response({
                         "msg" : f" Hello {user.username} ",
                         'refresh':tokens["refresh"],

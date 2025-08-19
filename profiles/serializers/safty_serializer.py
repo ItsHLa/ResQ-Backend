@@ -27,7 +27,9 @@ class SaftySerializer(serializers.Serializer):
     
     def get_user(self, obj):
         user = User.objects.get(pk= obj["user_id"])
-        return UserInfoSerializer(user).data
+        data = UserInfoSerializer(user).data
+        data.pop("phone_number")
+        return data
     
     def add_to_my_safty(self, user, validated_data):
         print(validated_data)

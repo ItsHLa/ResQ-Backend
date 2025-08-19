@@ -24,6 +24,8 @@ SECRET_KEY = env("SECRET_KEY")
 ENCRYPT_KEY = env("ENCRYPT_KEY")
 ENCRYPT = env("ENCRYPT")
 
+USE_L10N = True
+
 # SECURITY WARNING: don't run with debug turned on in production!
 if ENVIRONMENT == "development" :
     DEBUG = True
@@ -209,8 +211,9 @@ REST_FRAMEWORK = {
         'rest_framework.authentication.TokenAuthentication',
         'rest_framework_social_oauth2.authentication.SocialAuthentication',
     ),
-
 }
+
+
 
 REST_USE_JWT = True
 
