@@ -1,10 +1,8 @@
 from bson import ObjectId
 from resq_alerts.serializers.alert_serializers import AlertSerializer
 from resq_alerts.serializers.reporter_serializers import ReporterSerializer
-from utils.open_street_api import NominatimReverse
 from resq_maps.models import resqPlaces
 from datetime import datetime
-from profiles.models import profiles
 from celery import shared_task
 from django.core.cache import cache
 

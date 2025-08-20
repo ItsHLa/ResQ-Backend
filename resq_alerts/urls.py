@@ -8,7 +8,7 @@ urlpatterns = [
     path("report/delete/", views.UserReportsView.as_view()),
     path("users/damaged/get/", views.DamagedUsersView.as_view()),
     path("users/damaged/mark/", views.DamagedUsersView.as_view()),
-    path("location/track/", views.LocationTrackingView.as_view()),
+    
 ]
 
 

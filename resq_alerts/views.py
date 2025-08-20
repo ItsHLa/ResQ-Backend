@@ -75,20 +75,6 @@ class UserReportsView(APIView):
         else:
             return Response({"error" : serializer.errors},status=Status.BAD_REQUEST)
             
-class LocationTrackingView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def post(self, request, *args, **kwargs):
-        data = request.data
-        user_id = request.user.id
-        serializer = LocationTrackingSerializer(data=data)
-        if serializer.is_valid():
-            serializer.validated_data["user_id"] = user_id
-            serializer.save()
-            return Response({"msg":"Success"},status=Status.OK)
-        else:
-            return Response({"error":"Failed"},status=Status.BAD_REQUEST)
-
 class DamagedUsersView(APIView):
     permission_classes = [IsAuthenticated]
     
