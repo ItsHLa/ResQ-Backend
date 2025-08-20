@@ -1,15 +1,18 @@
 from authenticate.models import User
 from utils.encryption_serializer import ModelBaseEncryptedSerializer
 from rest_framework import serializers
+from django.utils.timesince import timesince
 
 class UserInfoSerializer(ModelBaseEncryptedSerializer):
     ENCRYPTED_FIELDS = ["first_name", "last_name", "email", "phone_number"]
     
     role = serializers.SerializerMethodField()
+    last_seen = serializers.SerializerMethodField()
+    is_online = serializers.SerializerMethodField()
     
     class Meta :
         model = User
-        fields = ("id", "first_name", "last_name", "username", "email", "phone_number", "role")
+        fields = ("id", "first_name", "last_name", "username", "email", "phone_number", "role", "last_seen", "is_online")
         extra_kwargs = {
             "first_name" : {"required" : False},
             "last_name" : {"required" : False},
@@ -18,6 +21,18 @@ class UserInfoSerializer(ModelBaseEncryptedSerializer):
             "phone_number" : {"required" : False},
         }
         
+    def get_is_online(self, obj):
+        if not obj.last_seen:
+            return False
+        from django.utils import timezone
+        from datetime import timedelta
+        return (timezone.now() - obj.last_seen) < timedelta(minutes=5)
+    
+    def get_last_seen(self, obj):
+        if obj.last_seen:
+            return  timesince(obj.last_seen) + ' ago'
+        return 'Never' 
+     
     def get_role(self, obj):
         return obj.get_roles()
         

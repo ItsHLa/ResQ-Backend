@@ -82,10 +82,11 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    
+    'authenticate.middleware.LastSeenMiddleware',
     
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    
     
 ]
 
@@ -131,7 +132,9 @@ if ENVIRONMENT == 'production':
         'USER': os.getenv("POSTGRESQL_ADDON_USER"),  
         'PASSWORD': os.getenv("POSTGRESQL_ADDON_PASSWORD"),  
         'HOST': os.getenv("POSTGRESQL_ADDON_HOST"),  
-        'PORT': os.getenv("POSTGRESQL_ADDON_PORT"),  
+        'PORT': os.getenv("POSTGRESQL_ADDON_PORT"), 
+        'CONN_MAX_AGE': 60,
+        'DISABLE_SERVER_SIDE_CURSORS': True, 
         'OPTIONS': {
             'sslmode': 'require', 
         },

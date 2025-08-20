@@ -48,7 +48,8 @@ class MySafetyView(APIView):
             {
                 "user_id" : 1, 
                 "photo_url" : 1,
-                "status": 1
+                "status": 1,
+                "last_location" : 1
             }
         )
                
@@ -73,7 +74,7 @@ class MarkSafeView(APIView):
         
     def get(self, request):
         id = request.user.id
-        user_profile = profiles.find_one({"user_id" : id},{"_id":0, "status":1, "last_location" : 1 })
-        serializer = UserStatusSerializer(user_profile)
+        user_profile = profiles.find_one({"user_id" : id},{"_id":0, "user_id":1, "status":1,"last_location" : 1 })
+        serializer = SaftySerializer(user_profile)
         return Response(serializer.data, status=Status.OK)
     

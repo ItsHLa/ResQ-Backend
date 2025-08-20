@@ -7,13 +7,9 @@ from resq_maps.models import resqPlaces
 
 class UserStatusSerializer(serializers.Serializer):
     status = serializers.CharField(required=False)
-    last_location = serializers.SerializerMethodField(required=False)
+    last_location = serializers.SerializerMethodField(required=False, allow_null = True)
     
-    def get_last_location(self, obj):
-        place = resqPlaces.find_one( {"_id" : obj["last_location"]})["display_name"]
-        if not place:
-            return None
-        return place
+    
 
 class SaftySerializer(serializers.Serializer):
     user_id = serializers.IntegerField(
@@ -25,12 +21,20 @@ class SaftySerializer(serializers.Serializer):
         child = serializers.IntegerField())
     photo_url = serializers.CharField(required=False)
     status = serializers.CharField(required=False)
+    last_location = serializers.SerializerMethodField(required=False, allow_null = True)
     
+    def get_last_location(self, obj):
+        place = resqPlaces.find_one( {"_id" : obj["last_location"]})
+        if not place:
+            return None
+        return place["display_name"]
     
     def get_user(self, obj):
+        print(obj["user_id"])
         user = User.objects.get(pk= obj["user_id"])
         data = UserInfoSerializer(user).data
         data.pop("phone_number")
+        data.pop("email")
         return data
     
     def add_to_my_safty(self, user, validated_data):
