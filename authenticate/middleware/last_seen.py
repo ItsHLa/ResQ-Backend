@@ -1,5 +1,6 @@
-from datetime import datetime
+from django.utils import timezone
 
+from authenticate.models import User 
 
 class LastSeenMiddleware:
     def __init__(self, get_response):
@@ -9,7 +10,8 @@ class LastSeenMiddleware:
         response = self.get_response(request)
         
         if request.user.is_authenticated:
-            request.user.last_seen = datetime.now()
-            request.user.save()
+             User.objects.filter(id=request.user.id).update(
+                    last_seen=timezone.now()
+                )
         return response
             
