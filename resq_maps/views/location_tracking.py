@@ -2,9 +2,7 @@ import asyncio
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from resq_maps.models import resqPlaces
-from resq_maps.serializers import SuggestPathSerializer
-from resq_maps.route_finder import  SuggestPlaces
+from resq_maps.serializers import LocationTrackingSerializer
 from utils.status import Status
 
 class LocationTrackingView(APIView):

@@ -11,6 +11,8 @@ class UserStatusSerializer(serializers.Serializer):
     
     def get_last_location(self, obj):
         place = resqPlaces.find_one( {"_id" : obj["last_location"]})["display_name"]
+        if not place:
+            return None
         return place
 
 class SaftySerializer(serializers.Serializer):
@@ -54,5 +56,4 @@ class SaftySerializer(serializers.Serializer):
             updated_data = {"$set": validated_data})
         if not profile :
             raise serializers.ValidationError({"error": "Profile Not Found"},code=Status.NOT_FOUND)
-        
         return profile
