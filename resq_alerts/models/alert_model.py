@@ -40,8 +40,8 @@ class AlertManager(PyMongoManager):
         
     # 4. Calculate Rank
         rank = max(0, min(
-        avg_danger * 0.6 +       # weight 60%  for avg_danger
-        damaged_weight * 0.3 +   # weight 30%  for damaged_weight
+        avg_danger * 0.4 +       # weight 40%  for avg_danger
+        damaged_weight * 0.5 +   # weight 50%  for damaged_weight
         team_status * 0.1,       # weight 10% for team_status
         10
     ))
@@ -142,15 +142,17 @@ class AlertManager(PyMongoManager):
     
     def _request_assistance(self, data):
         query = {"_id" : ObjectId(data["id"])}
+        rank, damaged_users = self.calculate_rank(
+            id = ObjectId(data["location_id"]),
+            team_status= TeamStatus.TEAM_NEED_BACKUP.code)
+        print(rank)
         data = {
             "$inc":{
-                "num_members":15
+                "num_members":10
                 },
-            "$mul":{ 
-                "rank" : TeamStatus.TEAM_NEED_BACKUP.code,
-                
-        },
             "$set":{
+                "rank" : rank,
+                "damaged_users" : damaged_users,
                 "team_status" : TeamStatus.TEAM_NEED_BACKUP.formate_name,}}
                
         return query,data

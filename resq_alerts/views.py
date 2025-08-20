@@ -2,10 +2,9 @@ from bson import ObjectId
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from profiles.serializers.profile_serializer import ProfileSerializer
 from profiles.serializers.safty_serializer import SaftySerializer
 from resq_alerts.models.alert_model import resqAlerts
-from resq_alerts.serializers.location_serializers import LocationTrackingSerializer
+
 
 from resq_alerts.models.emergency_type_models import resqEmergency
 from resq_alerts.models.resq_report_model import resqReports
