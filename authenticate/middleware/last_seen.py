@@ -1,5 +1,5 @@
 from django.utils import timezone
-
+from django.db import connection
 from authenticate.models import User 
 
 class LastSeenMiddleware:
@@ -10,8 +10,9 @@ class LastSeenMiddleware:
         response = self.get_response(request)
         
         if request.user.is_authenticated:
-             User.objects.filter(id=request.user.id).update(
+            User.objects.filter(id=request.user.id).update(
                     last_seen=timezone.now()
                 )
+            connection.close()
         return response
             
