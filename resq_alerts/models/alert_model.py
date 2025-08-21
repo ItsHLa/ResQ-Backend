@@ -1,6 +1,7 @@
 from datetime import datetime
 from enum import Enum
 import numpy as np
+from authenticate.models import User
 from profiles.models import profiles
 from bson import ObjectId
 from mongo_utils.pymongo_manager import PyMongoManager
@@ -13,8 +14,8 @@ import math
 
 class TeamStatus(Enum):
     TEAM_HANDLED_SITE = 0
-    TEAM_ON_SITE = -2.0
-    TEAM_NEED_BACKUP = 1
+    TEAM_ON_SITE = 1
+    TEAM_NEED_BACKUP = 1.5
     NO_TEAM_ON_SITE = 0.5
     def __init__(self, code):
         self.code = code
@@ -24,32 +25,27 @@ class TeamStatus(Enum):
         return self.name.replace("_", " ").title() 
 
 class AlertManager(PyMongoManager):
-    
 
     def calculate_rank(self, id, team_status):
-    # 1. Get avg_danger between [0-10]
-        avg_danger = max(0, min(resqReports.get_avg(id=id).get("avg_danger", 0),10))
+    # 1. Normalize avg_danger between [0-1]
+        avg_danger = resqReports.get_avg(id=id).get("avg_danger", 0)
+        danger_norm = (avg_danger )/4
         
-    # 2. Calculate damaged_users
-        unknown_users = len(profiles.find({"last_location": id, "status": "Unknown"}).distinct("user_id"))
-        unsafe_users = len(profiles.find({"last_location": id, "status": "UnSafe"}).distinct("user_id"))
-        damaged_users = unknown_users + unsafe_users
+    # 2. Calculate damaged_users and normalize it
+        damaged_users = len(profiles.find({"last_location": id, "status":{"$in" : ["Unknown","Unsafe"]}}).distinct("user_id"))
+        total_users = User.objects.all().count()
+      
+        users_norm = damaged_users /total_users 
+        team_norm = team_status/1.5
         
-    # 3. Normalize damaged_users to damaged_weight
-        damaged_weight = math.log10(1 + damaged_users)
-        
-    # 4. Calculate Rank
-        rank = max(0, min(
-        avg_danger * 0.4 +       # weight 40%  for avg_danger
-        damaged_weight * 0.5 +   # weight 50%  for damaged_weight
-        team_status * 0.1,       # weight 10% for team_status
-        10
-    ))
+    # 3. Calculate Rank weight 40%  for danger 50% for users 10% for team status
+        rank_norm = (danger_norm * 0.4) + (users_norm * 0.5) + (team_norm * 0.1)
+        rank = round(rank_norm * 10, 2)
     
-        return round(rank, 2), str(damaged_users)  
+        return rank, str(damaged_users)  
      
     def categorize_situation(self, rank): 
-        
+         
         if ( 8 < rank <= 10 ):
             return "Critical"  
         if ( 6 < rank <= 8 ):
@@ -176,7 +172,7 @@ class AlertManager(PyMongoManager):
                     "coordinates": coordinates
                 },
                 "distanceField": "distance",  
-                # "maxDistance": max_distance,  
+                "maxDistance": max_distance,  
                 "spherical": True,
                 "key" : "location.coordinates"  ,
                 "query": {"tags": {"$in": skills}}
