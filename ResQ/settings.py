@@ -132,11 +132,16 @@ if ENVIRONMENT == 'production':
         'PASSWORD': os.getenv("POSTGRESQL_ADDON_PASSWORD"),  
         'HOST': os.getenv("POSTGRESQL_ADDON_HOST"),  
         'PORT': os.getenv("POSTGRESQL_ADDON_PORT"), 
-        'CONN_MAX_AGE': 60,
-        'DISABLE_SERVER_SIDE_CURSORS': True, 
-        'OPTIONS': {
-            'sslmode': 'require', 
-        },
+        'POOL_OPTIONS': {  
+                'POOL_SIZE': 3,      
+                'MAX_OVERFLOW': 2,   
+                'RECYCLE': 3600,     
+                'TIMEOUT': 30,       
+            },
+            'DISABLE_SERVER_SIDE_CURSORS': True, 
+            'OPTIONS': {
+                'sslmode': 'require', 
+            },
     }
 }
     
@@ -258,12 +263,12 @@ CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
 
 STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')  # مجلد تجميع الملفات الثابتة
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')  
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'static'),  
 ]
 STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')  # مجلد تجميع الملفات الثابتة
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')  
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'static'),  
 ]
@@ -293,7 +298,7 @@ CRED = credentials.Certificate({
 CELERY_BEAT_SCHEDULE = {
     'example-task': {
         'task': 'resq_alerts.tasks.usgs_alert.usgs_alerts',
-        'schedule': 60.0,  # Runs daily at midnight
+        'schedule': 300.0,  # Runs Every 5 mins
     },
 }
 
