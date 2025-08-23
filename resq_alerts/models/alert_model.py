@@ -34,14 +34,12 @@ class AlertManager(PyMongoManager):
     # 2. Calculate damaged_users and normalize it
         damaged_users = len(profiles.find({"last_location": id, "status":{"$in" : ["Unknown","Unsafe"]}}).distinct("user_id"))
         total_users = User.objects.all().count()
-      
         users_norm = damaged_users /total_users 
         team_norm = team_status/1.5
         
     # 3. Calculate Rank weight 40%  for danger 50% for users 10% for team status
         rank_norm = (danger_norm * 0.4) + (users_norm * 0.5) + (team_norm * 0.1)
         rank = round(rank_norm * 10, 2)
-    
         return rank, str(damaged_users)  
      
     def categorize_situation(self, rank): 
@@ -62,6 +60,7 @@ class AlertManager(PyMongoManager):
             "status": {"$in": ["Unknown", "UnSafe"]}}},
         {"$project": {
             "_id" : 1,
+            "last_location" : 1,
             "photo_url" : 1,
             "status": 1,
            "user_id" : 1}
