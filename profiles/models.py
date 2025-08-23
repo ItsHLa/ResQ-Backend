@@ -43,7 +43,7 @@ def create_profile(sender, created, instance, **kwargs):
         data = {
             "user_id":instance.id,
             "photo_url":str(settings.DEFAULT_PROFILE_PHOTO_URL),
-            "status" : "UnKnown",
+            "status" : "Unknown",
             "last_location" : None,
             "my_safty" : []}
         profiles.create(data)

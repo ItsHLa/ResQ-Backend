@@ -57,7 +57,7 @@ class AlertManager(PyMongoManager):
         pipeline = [
         {"$match": {
             "last_location" : id,
-            "status": {"$in": ["Unknown", "UnSafe"]}}},
+            "status": {"$in": ["Unknown", "Unsafe"]}}},
         {"$project": {
             "_id" : 1,
             "last_location" : 1,
