@@ -27,7 +27,10 @@ class SaftySerializer(serializers.Serializer):
         place = resqPlaces.find_one( {"_id" : obj["last_location"]})
         if not place:
             return None
-        return place["display_name"]
+        result =place["name"]
+        if(result == ''):
+            result = (place["address"]["city"])
+        return result
     
     def get_user(self, obj):
         print(obj["user_id"])
