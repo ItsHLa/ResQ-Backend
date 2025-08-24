@@ -32,7 +32,7 @@ class LocationSerializer(SerializerBaseEncryptedSerializer):
         distance = obj["distance"]
         result = location["name"]
         if(result == ''):
-            result = (location["address"]["city"])
+            result = (location["city"])
         
         return {
             "id": str(location["_id"]),
