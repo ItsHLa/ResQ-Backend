@@ -13,8 +13,6 @@ class TeamSerializer(SerializerBaseEncryptedSerializer, BaseUserSerializer):
         data = self.get_user_info(obj.get("user"))
         user = data.get("user")
         user["photo_url"] = data.get("photo_url")
-        user.pop("email")
-        user.pop("role")
         return user
     
 class TeamStatusSerializer(serializers.Serializer):
