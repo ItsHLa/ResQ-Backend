@@ -18,6 +18,9 @@ class LocationTrackingSerializer(serializers.Serializer):
         lat = validated_data["lat"]
         lon = validated_data["lon"]
         
+        print(f"lat {lat}")
+        print(f"lon {lon}")
+        
         place=None
         place = resqPlaces.find_in_db(lat,lon)
         if not place:

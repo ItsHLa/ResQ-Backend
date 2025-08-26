@@ -10,7 +10,7 @@ from asgiref.sync import async_to_sync
 def get_alerts_background_task(user_id, coordinates):
     skills = profiles.get_skills(user_id)
 
-    print(skills)
+
     alerts= resqAlerts.get_nearby_alerts(coordinates = coordinates,skills=skills)
     
     serializer = LocationSerializer(alerts, many=True)

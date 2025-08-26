@@ -14,7 +14,10 @@ from asgiref.sync import async_to_sync
 def create_report(data, user):
     lat=data.pop("lat")
     lon=data.pop("lon")
-
+    
+    print(f"lat {lat}")
+    print(f"lon {lon}")
+    
     key = f"{lat}_{lon}"
     cache_key = cache.get(key)
     place = None
@@ -48,7 +51,7 @@ def create_report(data, user):
     "emergency_type": data["emergency_type"],
     "location_id" : id
     }
-    print(report)
+
     infoSerializer = ReporterSerializer(data=report)
     if infoSerializer.is_valid():
         infoSerializer.save()
