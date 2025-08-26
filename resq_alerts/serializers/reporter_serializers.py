@@ -28,15 +28,18 @@ class GetReporterSerializer(SerializerBaseEncryptedSerializer, BaseUserSerialize
     ENCRYPTED_FIELDS = ['emergency_type']
     
     id = ObjectIdField(source="_id")
-    profile = serializers.SerializerMethodField()
     emergency_type = serializers.ListField(
         child=serializers.CharField(required=False),
         required=False
     )
+    is_anonymous = serializers.SerializerMethodField()
+    status = serializers.CharField()
     sent_at = serializers.DateTimeField(required=False)
     
-    def get_profile(self, obj):
-        return self.get_user_info(obj["user"])
+    def get_is_anonymous(self, obj):
+        if "Anonymous" in str(obj["user"]):
+            return True
+        return False
        
 class ReporterSerializer(SerializerBaseEncryptedSerializer, BaseUserSerializer):
     
@@ -48,11 +51,11 @@ class ReporterSerializer(SerializerBaseEncryptedSerializer, BaseUserSerializer):
         required=False
     )
     report_danger_level = serializers.FloatField()
-    sent_at = serializers.DateTimeField()
+    location_id = ObjectIdField()
     
     def create(self, validated_data):
-        validated_data["created_at"] = datetime.now()
-        return resqReports.create(validated_data)
+        print(validated_data)
+        return resqReports.create_report(validated_data)
 
 
     

@@ -49,7 +49,6 @@ class UserReportsView(APIView):
     
     def get(self, request):
         user =request.user
-        print(id)
         info = resqReports.find(
             {
                 "$or" : [
@@ -62,17 +61,7 @@ class UserReportsView(APIView):
             
         return Response(serializer.data,status=Status.OK)
     
-    def delete(self, request):
-        data = request.data
-        serializer = GetReporterSerializer(data=data)
-        if(serializer.is_valid()):
-            report_id = serializer.validated_data["id"]
-            print(report_id)
-            resqReports.delete({'_id' : report_id})
-            
-            return Response({"msg":"Success"},status=Status.OK)
-        else:
-            return Response({"error" : serializer.errors},status=Status.BAD_REQUEST)
+   
             
 class DamagedUsersView(APIView):
     permission_classes = [IsAuthenticated]

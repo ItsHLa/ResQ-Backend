@@ -46,12 +46,11 @@ def create_report(data, user):
     "user": user,
     "report_danger_level": emergency.get("total_danger", 0),
     "emergency_type": data["emergency_type"],
-    "sent_at" : datetime.now()
+    "location_id" : id
     }
     print(report)
     infoSerializer = ReporterSerializer(data=report)
     if infoSerializer.is_valid():
-        infoSerializer.validated_data["location_id"]= ObjectId(id),
         infoSerializer.save()
         print("INFO SAVED")
         

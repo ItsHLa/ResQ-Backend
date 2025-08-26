@@ -99,13 +99,20 @@ class AlertManager(PyMongoManager):
     def update_team_status(self, data):
         action=TeamStatus[data["status"].upper().replace(" ","_")]
         query , updated_data, upsert=None,None,True
+        report_status = None
         if(action ==TeamStatus.TEAM_HANDLED_SITE):
             query , updated_data = self._mark_as_handled(data)
+            report_status = "Resolved"
         if(action ==TeamStatus.TEAM_NEED_BACKUP):
             query , updated_data = self._request_assistance(data)
         if(action ==TeamStatus.TEAM_ON_SITE):
+            report_status = "Acknowledged"
             query , updated_data = self._add_team_member(data)
             upsert = False
+        if report_status:
+            resqReports.update(
+            {"location_id":ObjectId(data["location_id"])},{
+            "$set" :{"status" : report_status}})
         return self.update(query,updated_data,upsert)
     
     def _add_team_member(self, data):

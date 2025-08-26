@@ -1,9 +1,19 @@
 from mongo_utils.pymongo_manager import PyMongoManager
 from datetime import datetime
-from bson import ObjectId
+
 
 
 class ReportManager(PyMongoManager):
+    
+    def create_report(self, data):
+        return self.create({
+            "user": data["user"],
+            "report_danger_level" : data["report_danger_level"],
+            "sent_at" : datetime.now(),
+            "status" : "Pending",
+            "location_id" : data["location_id"],
+            "emergency_type" : data["emergency_type"]
+        })
     
     def get_avg(self,id):
         pipline = [
@@ -17,6 +27,7 @@ class ReportManager(PyMongoManager):
                 }
             }
         ]
+        print(list(self.aggregate(pipline)))
         return list(self.aggregate(pipline))[0]
     
     def get_damage_user(self,id):
