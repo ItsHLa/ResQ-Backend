@@ -32,7 +32,7 @@ class LocationTrackingSerializer(serializers.Serializer):
             {"$set" : {"location" :{
                 "_id" : place["_id"],
                 "coordinates" : place["coordinates"],
-                "display_name" : place["display_name"]
+                "address" : place["display_name"]
             } }})
         print(id)
         return place
