@@ -24,8 +24,10 @@ class SaftySerializer(serializers.Serializer):
     last_location = serializers.SerializerMethodField(required=False, allow_null = True)
     
     def get_last_location(self, obj):
-        address = obj["location"]["display_name"]
-        result = ','.join(address.split(',')[:2])
+        result = "Unknown"
+        if obj["location"]:
+            address = obj["location"]["display_name"]
+            result = ','.join(address.split(',')[:2])
         return result
     
     def get_user(self, obj):
