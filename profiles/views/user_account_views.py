@@ -56,7 +56,7 @@ class UserInfoView(APIView):
             Q(is_active =False)
             ).values_list("pk", flat = True))
         print(users_ids)
-        users = profiles.find({"user_id" : {"$in" : users_ids},}, {"user_id" : 1, "photo_url":1, "status":1, "last_location":1})
+        users = profiles.find({"user_id" : {"$in" : users_ids},}, {"user_id" : 1, "photo_url":1, "status":1, "location":1})
        
         serializer = SaftySerializer(users, many=True)
         return Response(serializer.data, status=Status.OK)
