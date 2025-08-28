@@ -20,10 +20,16 @@ class PyMongoManager:
         return self.collection.find_one_and_update(
             filter,
             updated_data,
+            
             upsert=upsert,
             return_document=ReturnDocument.AFTER
-        )  
-
+        ) 
+         
+    def update_all(self, filter,  updated_data):
+        return self.collection.update_many(
+            filter,
+            updated_data,
+        ) 
     def delete(self, filter):
         return self.collection.delete_one(filter)
 

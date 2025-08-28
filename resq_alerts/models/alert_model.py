@@ -110,7 +110,7 @@ class AlertManager(PyMongoManager):
             query , updated_data = self._add_team_member(data)
             upsert = False
         if report_status:
-            resqReports.update(
+            resqReports.update_all(
             {"location_id":ObjectId(data["location_id"])},{
             "$set" :{"status" : report_status}})
         return self.update(query,updated_data,upsert)
