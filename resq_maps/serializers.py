@@ -31,6 +31,7 @@ class LocationTrackingSerializer(serializers.Serializer):
             {"user_id" : validated_data["user_id"]},
             {"$set" : {"location" :{
                 "_id" : place["_id"],
+                "coordinates" : place["coordinates"],
                 "display_name" : place["display_name"]
             } }})
         print(id)

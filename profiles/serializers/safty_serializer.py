@@ -26,9 +26,14 @@ class SaftySerializer(serializers.Serializer):
     def get_last_location(self, obj):
         result = "Unknown"
         if obj["location"]:
-            address = obj["location"]["display_name"]
-            result = ','.join(address.split(',')[:2])
-        return result
+            address = ','.join(obj["location"]["display_name"].split(',')[:2])
+            coordinates  = obj["location"]["coordinates"]
+        return {
+            "address": address,
+            "coordinates":coordinates
+        }
+    
+  
     
     def get_user(self, obj):
         print(obj["user_id"])
