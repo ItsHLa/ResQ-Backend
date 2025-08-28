@@ -34,7 +34,13 @@ class ProfileDetailsView(APIView):
     def delete(self, request, *args, **kwargs):
         user = request.user
         profile = profiles.find_one({"user_id": user.id})
-        profiles.remove_from_my_safty(user_id=user.id)
+        profiles.update_all(
+            filter={"my_safty" :{"$in" :[user.id]}},
+            updated_data={
+                "$pull":{
+                    "my_safty" : {"$in" : [user.id]}
+                }
+            })
         if not profile:
             return Response({"error": "Profile not found"}, status=Status.NOT_FOUND)
         if profile:
