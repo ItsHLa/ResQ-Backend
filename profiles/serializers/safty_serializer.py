@@ -30,7 +30,8 @@ class SaftySerializer(serializers.Serializer):
             coordinates  = obj["location"]["coordinates"]
         return {
             "address": address,
-            "coordinates":coordinates
+            "lat": coordinates[0],
+            "lon" : coordinates[1],
         }
     
   
