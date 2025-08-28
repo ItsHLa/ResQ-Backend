@@ -30,9 +30,8 @@ class LocationSerializer(SerializerBaseEncryptedSerializer):
     def get_location(self, obj):
         location = obj["location"]
         distance = obj["distance"]
-        result = location["name"]
-        if(result == ''):
-            result = (location["city"])
+        address = location["display_name"]
+        result = ','.join(address.split(',')[:2])
         
         return {
             "id": str(location["_id"]),

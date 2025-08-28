@@ -63,9 +63,8 @@ def create_report(data, user):
         alertSerializer.validated_data["location"] = {
         "_id": ObjectId(id),
         'coordinates': place["coordinates"],
-        'name': place["name"],
-        'city': place["address"]["city"]
-    }
+        'display_name': place["display_name"],
+        }
         alertSerializer.save() 
         layer = get_channel_layer()
         async_to_sync(layer.group_send)(

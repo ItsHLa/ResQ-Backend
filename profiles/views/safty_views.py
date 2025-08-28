@@ -41,7 +41,6 @@ class MySafetyView(APIView):
             query={"user_id" : user.id},
             projection={"my_safty" : 1}
         )["my_safty"]
-        print(close_ids)
         
         close = profiles.find({
             "user_id" : {"$in" : close_ids},},
@@ -49,7 +48,7 @@ class MySafetyView(APIView):
                 "user_id" : 1, 
                 "photo_url" : 1,
                 "status": 1,
-                "last_location" : 1
+                "location" : 1
             }
         )
                
@@ -74,7 +73,7 @@ class MarkSafeView(APIView):
         
     def get(self, request):
         id = request.user.id
-        user_profile = profiles.find_one({"user_id" : id},{"_id":0, "user_id":1, "status":1,"last_location" : 1 })
+        user_profile = profiles.find_one({"user_id" : id},{"_id":0, "user_id":1, "status":1,"location" : 1 })
         serializer = SaftySerializer(user_profile)
         return Response(serializer.data, status=Status.OK)
     

@@ -15,21 +15,24 @@ class LocationTrackingSerializer(serializers.Serializer):
     lat = serializers.FloatField()
     
     def create(self, validated_data):
+        
         lat = validated_data["lat"]
         lon = validated_data["lon"]
-        
-        print(f"lat {lat}")
-        print(f"lon {lon}")
+        print(validated_data)
         
         place=None
         place = resqPlaces.find_in_db(lat,lon)
         if not place:
             print("NOT FOUND DB")
+
             place = resqPlaces.get_from_api(lat,lon)
             
         profiles.update(
             {"user_id" : validated_data["user_id"]},
-            {"$set" : {"last_location" : place["_id"]}})
+            {"$set" : {"location" :{
+                "_id" : place["_id"],
+                "display_name" : place["display_name"]
+            } }})
         print(id)
         return place
 

@@ -9,6 +9,5 @@ class LastSeenJWTAuthentication(JWTAuthentication):
         result = super().authenticate(request)
         if(result):
             user,token = result
-            print(user.username)
             LastSeenHelper.update(user)
         return result

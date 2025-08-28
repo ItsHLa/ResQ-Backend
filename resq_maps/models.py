@@ -5,12 +5,14 @@ from utils.open_street_api import NominatimReverse
 class PlacesManager(PyMongoManager):
     
     def find_in_db(self, lat, lon):
-        place = resqPlaces.find_one(query={
-                "lat":{"$regex" : f"{lat}"},
-                "lon":{"$regex" : f"{lon}"},
-                
-            })
+        place = list(resqPlaces.get_nearby_places(coordinates={"lat" : lat,"lon" : lon}, max_distance=25))
+        print(place)
+        if  not place == []:
+            place = place[0]
+        else: 
+            place = None
         return place
+        
     
     def get_from_api(self, lat, lon):
         response = NominatimReverse.get_response(lat, lon)
@@ -29,8 +31,9 @@ class PlacesManager(PyMongoManager):
             "$geoNear": {
                 "near": {
                     "type": "Point",
-                    "coordinates": [coordinates["lat"],coordinates["lon"]]
+                    "coordinates": [coordinates["lat"],coordinates["lon"]],
                 },
+                "maxDistance": max_distance,
                 "distanceField": "distance",   
                 "spherical": True, 
                 "key" : "coordinates" 
@@ -40,7 +43,7 @@ class PlacesManager(PyMongoManager):
         {"$match":{"type": place_type} if place_type else {},},
         {"$sort": {"distance": 1} },
         {"$limit" : 4},
-        {"$project": {"_id": 1, "lat": 1, "lon":1, "display_name":1, "distance": 1}}]
+        {"$project": {"_id": 1, "lat": 1, "lon":1,"coordinates":1, "display_name":1, "distance": 1}}]
         
         return self.aggregate(pipeline)
     

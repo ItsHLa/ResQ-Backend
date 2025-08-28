@@ -24,12 +24,8 @@ class SaftySerializer(serializers.Serializer):
     last_location = serializers.SerializerMethodField(required=False, allow_null = True)
     
     def get_last_location(self, obj):
-        place = resqPlaces.find_one( {"_id" : obj["last_location"]})
-        if not place:
-            return None
-        result =place["name"]
-        if(result == ''):
-            result = (place["address"]["city"])
+        address = obj["location"]["display_name"]
+        result = ','.join(address.split(',')[:2])
         return result
     
     def get_user(self, obj):
