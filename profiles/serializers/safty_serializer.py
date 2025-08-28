@@ -24,15 +24,17 @@ class SaftySerializer(serializers.Serializer):
     last_location = serializers.SerializerMethodField(required=False, allow_null = True)
     
     def get_last_location(self, obj):
-        if obj["location"]:
-            address = ','.join(obj["location"]["display_name"].split(',')[:2])
-            coordinates  = obj["location"]["coordinates"]
+        location = obj["location"]
+        if not location :
+            return None
+        else :
+            address = ','.join(location["display_name"].split(',')[:2])
+            coordinates  = location["coordinates"]
             return {
                 "address": address,
                 "lat": coordinates[0],
                 "lon" : coordinates[1],}
-        else:
-            return None
+        
     
   
     
