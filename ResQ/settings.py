@@ -4,12 +4,12 @@ from datetime import timedelta
 from pathlib import Path
 import os
 from celery.schedules import crontab
-from environ import Env
+# from environ import Env
 
-env = Env()
-env.read_env()
+# env = Env()
+# env.read_env()
 
-ENVIRONMENT = env("ENVIRONMENT", default="production")
+ENVIRONMENT = os.getenv("ENVIRONMENT", default="production")
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -19,10 +19,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = env("SECRET_KEY")
+SECRET_KEY = os.getenv("SECRET_KEY")
 
-ENCRYPT_KEY = env("ENCRYPT_KEY")
-ENCRYPT = env("ENCRYPT")
+ENCRYPT_KEY = os.getenv("ENCRYPT_KEY")
+ENCRYPT = os.getenv("ENCRYPT")
 
 USE_L10N = True
 
@@ -153,7 +153,7 @@ else:
 # SETUP CHANNELS HOST
 
 if ENVIRONMENT == "production":
-    REDIS_URL= env('REDIS_URL')
+    REDIS_URL= os.getenv('REDIS_URL')
 else:
     REDIS_URL = 'redis://localhost:6379/0'
             
@@ -283,15 +283,15 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 CRED = credentials.Certificate({
     "type": "service_account",
-    "project_id": env("FIREBASE_PROJECT_ID"),
-    "private_key_id": env("FIREBASE_PRIVATE_KEY_ID"),
-    "private_key": env("FIREBASE_PRIVATE_KEY").replace("\\n", "\n"),  
-    "client_email": env("FIREBASE_CLIENT_EMAIL"),
-    "client_id": env("FIREBASE_CLIENT_ID"),
-    "auth_uri": env("FIREBASE_AUTH_URI"),
-    "token_uri": env("FIREBASE_TOKEN_URI"),
-    "auth_provider_x509_cert_url": env("FIREBASE_AUTH_PROVIDER_X509_CERT_URL"),
-    "client_x509_cert_url": env("FIREBASE_CLIENT_X509_CERT_URL"),
+    "project_id": os.getenv("FIREBASE_PROJECT_ID"),
+    "private_key_id": os.getenv("FIREBASE_PRIVATE_KEY_ID"),
+    "private_key": os.getenv("FIREBASE_PRIVATE_KEY").replace("\\n", "\n"),  
+    "client_email": os.getenv("FIREBASE_CLIENT_EMAIL"),
+    "client_id": os.getenv("FIREBASE_CLIENT_ID"),
+    "auth_uri": os.getenv("FIREBASE_AUTH_URI"),
+    "token_uri": os.getenv("FIREBASE_TOKEN_URI"),
+    "auth_provider_x509_cert_url": os.getenv("FIREBASE_AUTH_PROVIDER_X509_CERT_URL"),
+    "client_x509_cert_url": os.getenv("FIREBASE_CLIENT_X509_CERT_URL"),
 })
 
 
