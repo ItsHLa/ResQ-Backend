@@ -60,7 +60,7 @@ class AlertManager(PyMongoManager):
             "status": {"$in": ["Unknown", "Unsafe"]}}},
         {"$project": {
             "_id" : 1,
-            "last_location" : 1,
+            "location" : 1,
             "photo_url" : 1,
             "status": 1,
            "user_id" : 1}
