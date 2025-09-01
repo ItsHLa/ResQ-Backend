@@ -56,7 +56,7 @@ class AlertManager(PyMongoManager):
     def get_damaged_users(self, id):
         pipeline = [
         {"$match": {
-            "last_location" : id,
+            "location._id" : id,
             "status": {"$in": ["Unknown", "Unsafe"]}}},
         {"$project": {
             "_id" : 1,
