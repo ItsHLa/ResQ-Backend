@@ -4,10 +4,10 @@ from datetime import timedelta
 from pathlib import Path
 import os
 from celery.schedules import crontab
-# from environ import Env
+from environ import Env
 
-# env = Env()
-# env.read_env()
+env = Env()
+env.read_env()
 
 ENVIRONMENT = os.getenv("ENVIRONMENT", default="production")
 
@@ -233,22 +233,22 @@ SIMPLE_JWT = {
     'AUTH_TOKEN_CLASSES': ('rest_framework_simplejwt.tokens.AccessToken',), 
 }
 
-EMAIL_BACKEND = os.getenv("EMAIL_BACKEND")
-EMAIL_HOST = os.getenv("EMAIL_HOST")  
-EMAIL_PORT = os.getenv("EMAIL_PORT")
-EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS")
-EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
-EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL")
+EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND")
+EMAIL_HOST = os.environ.get("EMAIL_HOST")  
+EMAIL_PORT = os.environ.get("EMAIL_PORT")
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS")
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL")
 
 
 
-MONGO_DB_NAME = os.getenv("MONGO_DB_NAME")
+MONGO_DB_NAME = os.environ.get("MONGO_DB_NAME")
 
-GRAPH_HOPPER_API_KEY = os.getenv("GRAPH_HOPPER_API_KEY")
-IMGBB_API_KEY = os.getenv("IMGBB_API_KEY")
+GRAPH_HOPPER_API_KEY = os.environ.get("GRAPH_HOPPER_API_KEY")
+IMGBB_API_KEY =os.environ.get("IMGBB_API_KEY")
 
-DEFAULT_PROFILE_PHOTO_URL = os.getenv("DEFAULT_PROFILE_PHOTO_URL")
+DEFAULT_PROFILE_PHOTO_URL = os.environ.get("DEFAULT_PROFILE_PHOTO_URL")
 
 CELERY_BROKER_URL = REDIS_URL
 CELERY_RESULT_BACKEND = CELERY_BROKER_URL
@@ -283,22 +283,22 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 CRED = credentials.Certificate({
     "type": "service_account",
-    "project_id": os.getenv("FIREBASE_PROJECT_ID"),
-    "private_key_id": os.getenv("FIREBASE_PRIVATE_KEY_ID"),
-    "private_key": os.getenv("FIREBASE_PRIVATE_KEY").replace("\\n", "\n"),  
-    "client_email": os.getenv("FIREBASE_CLIENT_EMAIL"),
-    "client_id": os.getenv("FIREBASE_CLIENT_ID"),
-    "auth_uri": os.getenv("FIREBASE_AUTH_URI"),
-    "token_uri": os.getenv("FIREBASE_TOKEN_URI"),
+    "project_id":  os.environ.get("FIREBASE_PROJECT_ID"),
+    "private_key_id":  os.environ.get("FIREBASE_PRIVATE_KEY_ID"),
+    "private_key": os.environ.get("FIREBASE_PRIVATE_KEY").replace("\\n", "\n"),  
+    "client_email":  os.environ.get("FIREBASE_CLIENT_EMAIL"),
+    "client_id":  os.environ.get("FIREBASE_CLIENT_ID"),
+    "auth_uri":  os.environ.get("FIREBASE_AUTH_URI"),
+    "token_uri": os.environ.get("FIREBASE_TOKEN_URI"),
     "auth_provider_x509_cert_url": os.getenv("FIREBASE_AUTH_PROVIDER_X509_CERT_URL"),
-    "client_x509_cert_url": os.getenv("FIREBASE_CLIENT_X509_CERT_URL"),
+    "client_x509_cert_url":  os.environ.get("FIREBASE_CLIENT_X509_CERT_URL"),
 })
 
 
 CELERY_BEAT_SCHEDULE = {
     'example-task': {
         'task': 'resq_alerts.tasks.usgs_alert.usgs_alerts',
-        'schedule': 300.0,  # Runs Every 5 mins
+        'schedule': 60.0,  # Runs Every 5 mins
     },
 }
 
