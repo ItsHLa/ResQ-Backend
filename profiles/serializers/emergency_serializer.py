@@ -11,7 +11,7 @@ class EmergencyInfoSerializer(SerializerBaseEncryptedSerializer):
     def update(self, instance, validated_data, **kwarg):
         profiles.update(
             filter = {"_id": instance["_id"]},
-            updated_data = {"$set": validated_data}
+            updated_data = {"$addToSet": validated_data}
         )
         instance.update(validated_data)
         return instance
