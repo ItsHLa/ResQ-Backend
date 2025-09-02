@@ -5,7 +5,7 @@ from utils.usgs_helper import SyriaEarthquakeFetcher
 
 @shared_task
 def usgs_alerts():
-    earthquakes = SyriaEarthquakeFetcher.get_news()
+    earthquakes = SyriaEarthquakeFetcher.get_news(filter_syria=True)
     if earthquakes :      
         status = FireBase.send_notification_all_users(
             topic="alert",
