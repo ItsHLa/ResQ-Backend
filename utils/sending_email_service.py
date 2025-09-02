@@ -19,16 +19,15 @@ class OTPService(ABC):
             "signup" : "Email Verification",
             "reset" : "Reset Password"
         }
-        try:
-            send_mail(
+      
+        send_mail(
             subject= match[purpose] ,
             message= f"Welcome, your verification code is {code}. It expires in 7 minutes.",
             from_email='resqteambackup@gmail.com',
             recipient_list=[email],
             fail_silently = False
             )
-        except Exception as e:
-                print(f"Error: {e}")
+       
             
         
         
