@@ -1,10 +1,11 @@
 from abc import ABC
 from datetime import timezone
 
+
 import logging
 logging.basicConfig(level=logging.DEBUG)
 
-from django.core.mail import send_mail
+from django.core.mail import send_mail, EmailMessage
 from django.conf import settings
 
 from authenticate.models import User
@@ -19,16 +20,14 @@ class OTPService(ABC):
             "signup" : "Email Verification",
             "reset" : "Reset Password"
         }
-      
-        int = send_mail(
+        send_mail(
             subject= match[purpose] ,
             message= f"Welcome, your verification code is {code}. It expires in 7 minutes.",
             from_email='ResQ',
             recipient_list=[email],
             fail_silently = False
             )
-        print(int)
-        return int
+        
        
             
         

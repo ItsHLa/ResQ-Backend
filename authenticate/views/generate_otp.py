@@ -21,8 +21,8 @@ class GenerateOTPView(APIView):
             serializer.validated_data["purpose"] = purpose
             otp = serializer.save()
             
-            int = send_email.delay(email, purpose, otp.code)
-            if int == 1:
+            sent = send_email.delay(email, purpose, otp.code)
+            if sent:
                 return Response({"message": "OTP sent successfully"}, status=Status.OK)
             else:
                 return Response({"error" : "Something Went Wrong Try Again Later"} , status=Status.BAD_REQUEST)
