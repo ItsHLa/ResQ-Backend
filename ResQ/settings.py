@@ -237,9 +237,10 @@ EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.gmail.com"  
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
-EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL")
+EMAIL_USE_SSL= False 
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL")
 
 
 
@@ -283,15 +284,15 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 CRED = credentials.Certificate({
     "type": "service_account",
-    "project_id":  os.getenv("FIREBASE_PROJECT_ID"),
-    "private_key_id":  os.getenv("FIREBASE_PRIVATE_KEY_ID"),
-    "private_key": os.getenv("FIREBASE_PRIVATE_KEY").replace("\\n", "\n"),  
-    "client_email":  os.getenv("FIREBASE_CLIENT_EMAIL"),
-    "client_id":  os.getenv("FIREBASE_CLIENT_ID"),
-    "auth_uri":  os.getenv("FIREBASE_AUTH_URI"),
-    "token_uri": os.getenv("FIREBASE_TOKEN_URI"),
-    "auth_provider_x509_cert_url": os.getenv("FIREBASE_AUTH_PROVIDER_X509_CERT_URL"),
-    "client_x509_cert_url":  os.getenv("FIREBASE_CLIENT_X509_CERT_URL"),
+    "project_id":  os.environ.get("FIREBASE_PROJECT_ID"),
+    "private_key_id":  os.environ.get("FIREBASE_PRIVATE_KEY_ID"),
+    "private_key": os.environ.get("FIREBASE_PRIVATE_KEY").replace("\\n", "\n"),  
+    "client_email":  os.environ.get("FIREBASE_CLIENT_EMAIL"),
+    "client_id":  os.environ.get("FIREBASE_CLIENT_ID"),
+    "auth_uri":  os.environ.get("FIREBASE_AUTH_URI"),
+    "token_uri": os.environ.get("FIREBASE_TOKEN_URI"),
+    "auth_provider_x509_cert_url":os.environ.get("FIREBASE_AUTH_PROVIDER_X509_CERT_URL"),
+    "client_x509_cert_url":  os.environ.get("FIREBASE_CLIENT_X509_CERT_URL"),
 })
 
 
