@@ -7,7 +7,8 @@ from utils.sending_email_service import OTPService
 
 @shared_task
 def send_email(email, purpose, code):
-    OTPService.sendOTPByEmail(
+    int = OTPService.sendOTPByEmail(
                 purpose= purpose,
                 email =email ,
                 code= code)
+    return int

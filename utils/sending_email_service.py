@@ -20,13 +20,15 @@ class OTPService(ABC):
             "reset" : "Reset Password"
         }
       
-        send_mail(
+        int = send_mail(
             subject= match[purpose] ,
             message= f"Welcome, your verification code is {code}. It expires in 7 minutes.",
-            from_email='resqteambackup@gmail.com',
+            from_email='ResQ',
             recipient_list=[email],
             fail_silently = False
             )
+        print(int)
+        return int
        
             
         
