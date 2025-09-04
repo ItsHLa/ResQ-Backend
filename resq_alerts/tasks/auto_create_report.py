@@ -2,6 +2,7 @@ from datetime import datetime
 from bson import ObjectId
 from celery import shared_task
 from pymongo import InsertOne
+from ResQ import settings
 from resq_maps.models import resqPlaces 
 from resq_alerts.models.emergency_type_models import resqEmergency
 from resq_alerts.models.alert_model import resqAlerts
@@ -11,8 +12,11 @@ def process_single_quake(quake, emergency):
     
     operations = []
     R = 25 * quake["mag"]
-    coordinates = {"lat": quake["lat"], "lon": quake["lon"]}
-    # coordinates = {"lat": 35.5222348,"lon": 35.778614}    
+    if settings.SIMULATE_QUAKE :
+        coordinates = {"lat": 35.5233017,"lon": 35.7773024}
+    else:
+        coordinates = {"lat": quake["lat"], "lon": quake["lon"]}
+    
     places = list(resqPlaces.get_nearby_places(
         coordinates=coordinates, 
         max_distance=R

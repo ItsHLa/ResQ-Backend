@@ -75,8 +75,8 @@ class SyriaEarthquakeFetcher:
                 "title" : eq.get("properties").get("title"),
                 "time" : cls.timestamp_to_date(eq.get("properties").get("time"))
                 } for eq in syria_quakes]
-            print(syria_quakes)
-            return syria_quakes
+            print(syria_quakes[0])
+            return [syria_quakes[0]]
         except requests.RequestException as e:
             print(f"Error fetching earthquakes: {e}")
             return []

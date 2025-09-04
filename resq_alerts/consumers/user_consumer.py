@@ -40,8 +40,9 @@ class UserAlert(AsyncWebsocketConsumer):
             create_report.delay(
                 data=serializer.validated_data,
                 user=self.user)
-
+            
         else:
             await self.send(text_data=json.dumps({"error" : f"{serializer.errors}"}))
 
-
+    async def send_status(self, event):
+        await self.send(text_data=json.dumps({"data" : event["data"]}))

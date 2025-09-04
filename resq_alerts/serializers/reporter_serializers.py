@@ -52,6 +52,7 @@ class ReporterSerializer(SerializerBaseEncryptedSerializer, BaseUserSerializer):
     )
     report_danger_level = serializers.FloatField()
     location_id = ObjectIdField()
+    trusted = serializers.BooleanField()
     
     def create(self, validated_data):
         print(validated_data)

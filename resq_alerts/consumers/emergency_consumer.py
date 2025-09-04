@@ -61,7 +61,7 @@ class EmergencyAlert(AsyncWebsocketConsumer):
         if hasattr(self, 'coordinate') and success:
             get_alerts_background_task.delay(self.user, self.coordinate)
         else:
-           await self.send(text_data=json.dump({"data" : "error"}))
+           await self.send(text_data=json.dumps({"data" : "error"}))
     
     async def send_locations_to_ws(self, event):
         await self.send(text_data=json.dumps({
