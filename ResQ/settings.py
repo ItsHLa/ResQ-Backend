@@ -242,7 +242,7 @@ EMAIL_HOST_USER = "resqteambackup@gmail.com"
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
 DEFAULT_FROM_EMAIL = "resqteambackup@gmail.com"
 
-SIMULATE_QUAKE = os.getenv("SIMULATE_QUAKE")
+SIMULATE_QUAKE = os.getenv("SIMULATE_QUAKE","false").lower() == "true"
 
 MONGO_DB_NAME = os.environ.get("MONGO_DB_NAME")
 
