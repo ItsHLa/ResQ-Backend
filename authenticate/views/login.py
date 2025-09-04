@@ -22,7 +22,6 @@ class LoginView(APIView):
                 user.is_active = True
                 user.save()
                 tokens = JWTTokens.genarate_tokens(user)
-                
                 return Response({
                         "msg" : f" Hello {user.username} ",
                         'refresh':tokens["refresh"],
