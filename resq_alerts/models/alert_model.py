@@ -25,14 +25,15 @@ class TeamStatus(Enum):
         return self.name.replace("_", " ").title() 
 
 class AlertManager(PyMongoManager):
-
-    def calculate_rank(self, id, team_status):
+    
+    def calculate_rank(self,  id, team_status = TeamStatus.NO_TEAM_ON_SITE.code, avg_danger = None,):
     # 1. Normalize avg_danger between [0-1]
-        avg_danger = resqReports.get_avg(id=id).get("avg_danger", 0)
+        if not avg_danger:
+            avg_danger = resqReports.get_avg(id=id).get("avg_danger", 0)
         danger_norm = (avg_danger )/4
         
     # 2. Calculate damaged_users and normalize it
-        damaged_users = len(profiles.find({"last_location": id, "status":{"$in" : ["Unknown","Unsafe"]}}).distinct("user_id"))
+        damaged_users = len(profiles.find({"location._id": id, "status":{"$in" : ["Unknown","Unsafe"]}}).distinct("user_id"))
         total_users = User.objects.all().count()
         users_norm = damaged_users /total_users 
         team_norm = team_status/1.5
@@ -69,8 +70,7 @@ class AlertManager(PyMongoManager):
         
     def create_alert(self, data): 
         print(datetime.now())
-        rank , damaged_users = self.calculate_rank(id=data["location"]["_id"],
-                                                   team_status=TeamStatus.NO_TEAM_ON_SITE.code)
+        rank , damaged_users = self.calculate_rank(id=data["location"]["_id"],)
         categorize = self.categorize_situation(rank) 
         print(categorize)
         update = {

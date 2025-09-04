@@ -1,7 +1,7 @@
         
 import math
 import requests
-from datetime import date, datetime, timedelta
+from datetime import datetime, time
 
 class SyriaEarthquakeFetcher:
     BASE_URL = "https://earthquake.usgs.gov/fdsnws/event/1/query"
@@ -37,23 +37,30 @@ class SyriaEarthquakeFetcher:
         return formatted_date
     
     @classmethod
-    def is_in_syria(cls, quacks):
-        syria_quacks = []
+    def is_in_syria(cls, quakes):
+        result = []
         
         # Check if "Syria" is mentioned in the place description
-        for eq in quacks : 
+        for eq in quakes : 
             title = eq['properties'].get('title', '')
             if 'syria' in title.lower() or 'سوريا' in title.lower():
-                syria_quacks.append(eq)
+                result.append(eq)
         
-        return syria_quacks
+        return result
 
     @classmethod
-    def fetch(cls, filter_syria = None):
+    def fetch(cls):
         try:
             response = requests.get(cls.BASE_URL, params=cls.get_params())
             response.raise_for_status()
             all_quakes = response.json().get("features", [])
+            print(all_quakes)
+           
+            # current_time = datetime.now().timestamp() * 1000  
+            # time_limit = current_time - (8 * 60 * 60 * 1000)
+            
+            # all_quakes = [eq for eq in all_quakes 
+            #        if eq.get("properties", {}).get("time", 0) >= time_limit]
             
              
             
@@ -75,24 +82,46 @@ class SyriaEarthquakeFetcher:
             return []
     
     @classmethod
-    def get_news(cls, filter_syria=None) :
+    def get_news(cls, filter_syria=None, hours_limit=24):
         try: 
             response = requests.get(cls.NEWS_URL)
             response.raise_for_status()
             news = response.json().get("features", [])
-            if(filter_syria) :
-                news =  cls.is_in_syria(quacks=news)
-            news = [{
-                "lat" : eq.get("geometry").get("coordinates")[1],
-                "lon" : eq.get("geometry").get("coordinates")[0],
-                "depth" : eq.get("geometry").get("coordinates")[2],
-                "mag" : eq.get("properties").get("mag"),
-                "place": eq.get("properties").get("place"),
-                "title" : eq.get("properties").get("title"),
-                "time" : cls.timestamp_to_date(eq.get("properties").get("time"))
-                } for eq in news]
+        
+        
+            if hours_limit:
+                current_time = datetime.now().timestamp() * 1000  
+                time_limit = current_time - (hours_limit * 60 * 60 * 1000)
             
+                news = [eq for eq in news 
+                   if eq.get("properties", {}).get("time", 0) >= time_limit]
+        
+            if filter_syria:
+                news = cls.is_in_syria(quakes=news)
+        
+            news = [{
+                "lat": eq.get("geometry", {}).get("coordinates", [0, 0, 0])[1],
+                "lon": eq.get("geometry", {}).get("coordinates", [0, 0, 0])[0],
+                "depth": eq.get("geometry", {}).get("coordinates", [0, 0, 0])[2],
+                "mag": eq.get("properties", {}).get("mag", 0),
+                "place": eq.get("properties", {}).get("place", ""),
+                "title": eq.get("properties", {}).get("title", ""),
+                "time": cls.timestamp_to_date(eq.get("properties", {}).get("time")),
+            } for eq in news]
+        
+        
+            news.sort(key=lambda x: x.get("original_time", 0), reverse=True)
+        
             return news
+        
         except requests.RequestException as e:
             print(f"Error fetching earthquakes: {e}")
+            return []
+        except Exception as e:
+            print(f"Unexpected error: {e}")
+            return []
 
+
+if __name__ == "__main__":
+    earthquakes = SyriaEarthquakeFetcher.fetch()
+    print(earthquakes)
