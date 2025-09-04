@@ -8,11 +8,11 @@ from utils.usgs_helper import SyriaEarthquakeFetcher
 @shared_task
 def usgs_alerts():
     
-    if settings.SIMULATE_QUAKE :
-        quakes = SyriaEarthquakeFetcher.fetch()
-        quakes = [quakes[0]]
-    else:
-        quakes = SyriaEarthquakeFetcher.get_news(filter_syria=True)
+    # if settings.SIMULATE_QUAKE :
+    #     quakes = SyriaEarthquakeFetcher.fetch()
+    #     quakes = [quakes[0]]
+    # else:
+    quakes = SyriaEarthquakeFetcher.get_news(filter_syria=True)
         
     if quakes :      
     
