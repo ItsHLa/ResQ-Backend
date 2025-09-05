@@ -11,7 +11,6 @@ class OTP:
     
     def record_OTP(email, purpose):
         key = f'OTP_{email}_{purpose}'
-        print(key)
         otp = cache.get(key, None)
         if otp:
             cache.delete(key)
@@ -24,7 +23,6 @@ class OTP:
         key = f'OTP_{email}_{purpose}'
         print(key)
         otp = cache.get(key,None)
-        print(otp)
         if otp is None:
             return False,"Your OTP is Expired"
         if otp != str(code):
