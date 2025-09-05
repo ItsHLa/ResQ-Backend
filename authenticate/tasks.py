@@ -13,7 +13,6 @@ def send_email(email, purpose, code):
                 code= code)
         return True
     except Exception as e:
-        
-        return False
+        return False, str(e)
         
     
