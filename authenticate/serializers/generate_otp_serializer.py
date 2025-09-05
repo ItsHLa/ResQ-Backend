@@ -11,8 +11,7 @@ class GenerateOTPSerializer(SerializerBaseEncryptedSerializer):
     
     def create(self, validated_data):
         
-        return OTP.objects.create(
+        return OTP.record_OTP(
             purpose = validated_data["purpose"],
-            email = validated_data["email"],
-            expiry= timezone.now()+timezone.timedelta(minutes=7))
+            email = validated_data["email"],)
     

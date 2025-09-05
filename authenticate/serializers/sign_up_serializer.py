@@ -40,10 +40,10 @@ class SignUpSerializer(ModelBaseEncryptedSerializer):
         return True
         
     def verify_otp (self, email, code):
-        
-        verify,msg = OTP.objects.verify(email=email,code=code,purpose="signup")
-        if not verify:
-            raise serializers.ValidationError(msg)
+        print(code)
+        verify,msg = OTP.check_OTP(email=email, purpose="signup", code=code)
+        if not verify :
+            raise serializers.ValidationError({"error": msg})
         else:
             return verify
         

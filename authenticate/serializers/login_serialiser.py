@@ -33,10 +33,13 @@ class LoginSerializer(SerializerBaseEncryptedSerializer):
         if not PasswordManager.validate_new_password(password):
             raise serializers.ValidationError({'error': "Your password must include: at least 8 characters with a mix of uppercase and lowercase letters, numbers, and special symbols"})
         if not user.check_password(password):
+            
             self.check_login_attempts(user.id)
+           
             FailedLoginAttempts.record_failed_login_cache(user.id)
-            raise serializers.ValidationError({'error' : 'password dose not match.'})
-        
+            raise serializers.ValidationError({'error' : 'Password dose not match.'})
+        self.check_login_attempts(user.id)
+        FailedLoginAttempts.delete(user.id)
         return True
     
     def email_exists(self, email):
