@@ -35,6 +35,7 @@ class GetReporterSerializer(SerializerBaseEncryptedSerializer, BaseUserSerialize
     is_anonymous = serializers.SerializerMethodField()
     status = serializers.CharField()
     sent_at = serializers.DateTimeField(required=False)
+    trusted = serializers.BooleanField()
     
     def get_is_anonymous(self, obj):
         if "Anonymous" in str(obj["user"]):
