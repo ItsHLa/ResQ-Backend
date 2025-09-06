@@ -35,7 +35,7 @@ class EmergencyAlert(AsyncWebsocketConsumer):
         
         if (not is_auth) or (not is_emergency):
             await self.send(
-                text_data=json.dump({
+                text_data=json.dumps({
                     "error" : "Access Denied"
                 })
             )
@@ -69,10 +69,7 @@ class EmergencyAlert(AsyncWebsocketConsumer):
             "status": "Location Fetched"
         }))
         
-    async def send_notification(self, event):
-        await self.send(
-            text_data=json.dumps(event)
-        )
+   
     
     
     async def receive(self, text_data=None, bytes_data=None):
@@ -83,8 +80,7 @@ class EmergencyAlert(AsyncWebsocketConsumer):
                 if success and hasattr(self, 'coordinate'):
                     self.coordinate = [self.coordinate["lat"], self.coordinate["lon"]]
                     get_alerts_background_task.delay(self.user, self.coordinate)
-            if data.get("type") == "notification":
-                await self.send_notification(data["data"])
+            
                 
                 
                     

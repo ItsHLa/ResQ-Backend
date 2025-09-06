@@ -47,7 +47,6 @@ class ProfilePhotoSerializer(serializers.Serializer):
             updated_data={
                 "$set" : {
                     "photo_url" : data["url"],
-                    "delete_photo_url" : data["delete_url"]
                     }})
         if not profile :
             raise serializers.ValidationError({"error": "Profile not found"})
