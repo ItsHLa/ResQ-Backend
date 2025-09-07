@@ -41,7 +41,7 @@ class AlertManager(PyMongoManager):
     # 3. Calculate Rank weight 40%  for danger 50% for users 10% for team status
         rank_norm = (danger_norm * 0.4) + (users_norm * 0.5) + (team_norm * 0.1)
         rank = round(rank_norm * 10, 2)
-        return rank, str(damaged_users)  
+        return rank, damaged_users  
      
     def categorize_situation(self, rank): 
          

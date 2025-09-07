@@ -3,7 +3,7 @@ from authenticate.models import User
 from authenticate.serializers.user_info_serializer import UserInfoSerializer
 from profiles.models import  profiles
 from utils.status import Status
-from resq_maps.models import resqPlaces
+from resq_alerts.models.alert_model import resqAlerts
 
 class UserStatusSerializer(serializers.Serializer):
     status = serializers.CharField(required=False)
@@ -67,6 +67,13 @@ class SaftySerializer(serializers.Serializer):
         profile = profiles.update(
             filter = {"user_id": user},
             updated_data = {"$set": validated_data})
+        resqAlerts.update_all(
+            {"location._id": profile["location"]["_id"],
+             "damaged_users": {"$gt": 0}},
+            {"$inc" : {
+                "damaged_users" : -1 if validated_data["status"] == "Safe" else 1
+            }}
+        )
         if not profile :
             raise serializers.ValidationError({"error": "Profile Not Found"},code=Status.NOT_FOUND)
         return profile

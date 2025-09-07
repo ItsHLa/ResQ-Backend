@@ -6,7 +6,7 @@ from ResQ import settings
 from resq_maps.models import resqPlaces 
 from resq_alerts.models.emergency_type_models import resqEmergency
 from resq_alerts.models.alert_model import resqAlerts
-
+from profiles.models import profiles
 @shared_task
 def process_single_quake(quake, emergency):
     
@@ -25,6 +25,11 @@ def process_single_quake(quake, emergency):
     print(len(places))
     
     for place in places:
+        
+        profiles.update_all(
+            {"location._id" : place["id"]},
+            {"$set" : {"status": "Unsafe"}})
+        
         rank, damaged_users = resqAlerts.calculate_rank(
             avg_danger=4,
             id=place["_id"]

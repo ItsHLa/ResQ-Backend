@@ -32,6 +32,13 @@ class ReportManager(PyMongoManager):
         result = list(self.aggregate(pipeline))
         return result[0] if result else {"avg_danger": 0}
     
+    def get_reporters_count(self, id, user_to_exclude):
+       return len(self.collection.distinct("user", {
+    "location_id": id,
+    "user": {"$ne": user_to_exclude}
+}))
+    
+    
     def get_damage_user(self,id):
        
         return  len(self.find({"location_id" : id}).distinct("user"))

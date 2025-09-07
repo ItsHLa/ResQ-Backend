@@ -51,8 +51,9 @@ def create_report(data, user):
     layer = get_channel_layer()
     if quakes:
     
-        count = len(list(resqReports.find({
-            "location_id" : place["_id"],},)))
+        count = resqReports.get_reporters_count(
+            user_to_exclude= user,
+           id= place["_id"])
         if count == 0 :
                 trusted = False
         else : 
