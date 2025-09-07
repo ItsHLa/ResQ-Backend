@@ -80,7 +80,7 @@ class SaftySerializer(serializers.Serializer):
         increment_value = 1 if validated_data["status"] == "Unsafe" else -1
 
 # Update alerts
-        resqAlerts.update_many(
+        resqAlerts.update_all(
             query_filter,
             {"$inc": {"damaged_users": increment_value}})
         if not profile :
