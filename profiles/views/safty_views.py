@@ -5,8 +5,7 @@ from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from profiles.models import profiles
-from channels.layers import get_channel_layer
-from asgiref.sync import async_to_sync
+
 
 
 class MySafetyView(APIView):
@@ -68,11 +67,7 @@ class MarkSafeView(APIView):
                 user=user.id,
                 validated_data=serializers.validated_data
             )
-            layer = get_channel_layer()
-            async_to_sync(layer.group_send)(
-                    "emergency_alerts" ,
-                    {"type" : "get_alerts",
-                    "data" :"New Alert!"})
+            
             return Response({"status" : "success"}, status=Status.OK)
         else:
             return Response(serializers.errors,status=Status.BAD_REQUEST)

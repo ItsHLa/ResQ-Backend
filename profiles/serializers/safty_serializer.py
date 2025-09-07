@@ -3,6 +3,8 @@ from authenticate.models import User
 from authenticate.serializers.user_info_serializer import UserInfoSerializer
 from profiles.models import  profiles
 from utils.status import Status
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
 from resq_alerts.models.alert_model import resqAlerts
 
 class UserStatusSerializer(serializers.Serializer):
@@ -83,6 +85,11 @@ class SaftySerializer(serializers.Serializer):
         resqAlerts.update_all(
             query_filter,
             {"$inc": {"damaged_users": increment_value}})
+        layer = get_channel_layer()
+        async_to_sync(layer.group_send)(
+                    "emergency_alerts" ,
+                    {"type" : "get_alerts",
+                    "data" :"New Alert!"})
         if not profile :
             raise serializers.ValidationError({"error": "Profile Not Found"},code=Status.NOT_FOUND)
         return profile
