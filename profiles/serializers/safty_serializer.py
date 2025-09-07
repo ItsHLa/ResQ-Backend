@@ -71,7 +71,7 @@ class SaftySerializer(serializers.Serializer):
             {"location._id": profile["location"]["_id"],
              "damaged_users": {"$gt": 0}},
             {"$inc" : {
-                "damaged_users" : 1 if validated_data["status"] == "Unsafe" else -1
+                "damaged_users" : -1 if validated_data["status"] == "Safe" or validated_data["status"] == "Rescued"  else 1
             }}
         )
         if not profile :
