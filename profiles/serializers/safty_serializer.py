@@ -64,16 +64,25 @@ class SaftySerializer(serializers.Serializer):
     
     def mark_status(self, user, validated_data):
         
+            
+        
         profile = profiles.update(
             filter = {"user_id": user},
             updated_data = {"$set": validated_data})
-        resqAlerts.update_all(
-            {"location._id": profile["location"]["_id"],
-             "damaged_users": {"$gt": 0}},
-            {"$inc" : {
-                "damaged_users" : -1 if validated_data["status"] == "Safe" or validated_data["status"] == "Rescued"  else 1
-            }}
-        )
+        
+        query_filter = {"location._id": profile["location"]["_id"]}
+
+# Only add damaged_users condition if status is not "Unsafe"
+        if validated_data["status"] != "Unsafe":
+            query_filter["damaged_users"] = {"$gt": 0}
+
+# Determine increment value
+        increment_value = 1 if validated_data["status"] == "Unsafe" else -1
+
+# Update alerts
+        resqAlerts.update_many(
+            query_filter,
+            {"$inc": {"damaged_users": increment_value}})
         if not profile :
             raise serializers.ValidationError({"error": "Profile Not Found"},code=Status.NOT_FOUND)
         return profile
