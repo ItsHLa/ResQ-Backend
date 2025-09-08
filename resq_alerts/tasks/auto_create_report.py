@@ -1,17 +1,19 @@
 from datetime import datetime
 from bson import ObjectId
 from celery import shared_task
-from pymongo import InsertOne
+from pymongo import InsertOne, UpdateOne
 from ResQ import settings
 from resq_maps.models import resqPlaces 
 from resq_alerts.models.emergency_type_models import resqEmergency
 from resq_alerts.models.alert_model import resqAlerts
 from profiles.models import profiles
+
 @shared_task
 def process_single_quake(quake, emergency):
     
     operations = []
     R = 25 * quake["mag"]
+   
     if settings.SIMULATE_QUAKE :
         coordinates = {"lat": 35.5233017,"lon": 35.7773024}
     else:
@@ -27,7 +29,7 @@ def process_single_quake(quake, emergency):
     for place in places:
         
         profiles.update_all(
-            {"location._id" : place["id"]},
+            {"location._id" : place["_id"]},
             {"$set" : {"status": "Unsafe"}})
         
         rank, damaged_users = resqAlerts.calculate_rank(
@@ -35,7 +37,11 @@ def process_single_quake(quake, emergency):
             id=place["_id"]
         )
         
-        operations.append(InsertOne({
+        operations.append(UpdateOne(
+    {
+        "location._id": place["_id"]  },
+    {
+        "$set": {
             "rank": rank,
             "danger_level": resqAlerts.categorize_situation(rank),
             "damaged_users": damaged_users,
@@ -46,7 +52,10 @@ def process_single_quake(quake, emergency):
             },
             "tags": emergency.get("tags", []),
             "created_at": datetime.now()
-        }))
+        }
+    },
+    upsert=True  
+))
     
     if operations:
         result = resqAlerts.collection.bulk_write(operations, ordered=False)
