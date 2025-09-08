@@ -6,7 +6,7 @@ from utils.status import Status
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from profiles.models import profiles
-
+from resq_alerts.models.alert_model import resqAlerts
 
 class ProfileDetailsView(APIView):
     permission_classes = [IsAuthenticated]
@@ -41,6 +41,14 @@ class ProfileDetailsView(APIView):
                     "my_safty" : {"$in" : [user.id]}
                 }
             })
+        resqAlerts.update_all(
+        filter={"team.user": user.id},
+        updated_data={
+        "$pull": {
+            "team": {"user": {"$in": [user.id]}}
+        }
+    }
+)
         if not profile:
             return Response({"error": "Profile not found"}, status=Status.NOT_FOUND)
         if profile:

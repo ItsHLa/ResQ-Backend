@@ -29,12 +29,10 @@ class PasswordResetConfirmSerializer(SerializerBaseEncryptedSerializer):
     
     def reset_password(self,  validated_data):
         email = validated_data["email"]
-        valid, msg = OTP.objects.verify(
-            email = email,
-            purpose = "reset",
-            code = validated_data["otp"])
+        verify,msg = OTP.check_OTP(email=email, purpose="reset", code=validated_data["otp"])
         
-        if not valid:
+        
+        if not verify:
             raise  serializers.ValidationError(msg, code=Status.BAD_REQUEST)
         
         user = User.objects.get(email = email)
