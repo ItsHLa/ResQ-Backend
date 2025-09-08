@@ -41,7 +41,8 @@ class PasswordResetConfirmSerializer(SerializerBaseEncryptedSerializer):
             value = User.objects.change_password(user, validated_data["new_password"])
             return value 
         except Exception as e:
-            logger.error(f"Password change failed for {user}: {str(e)}")
-            return False
+            raise  serializers.ValidationError({"error" : "User with this email dose not exists"}, code=Status.BAD_REQUEST)
+            # logger.error(f"Password change failed for {user}: {str(e)}")
+            # return False
         
     
