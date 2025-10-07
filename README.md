@@ -56,10 +56,10 @@ Uses the AES-GCM-SIV algorithm for encryption to encrypt sensitive data
 - **MongoDB** : For Real-time Data
 - **Redis** : Caching & Background Tasks
 
-## Technologies & Tools"
+## Technologies & Tools
 ### Django & Django REST Framework
 
-**Key Packages & Add-on***:
+**Key Packages & Add-on**:
 - **Django Channels** (WebSocket)
 - **Django Celery** (Asynchronous Tasks)
 - **django-db-connection-pool** (DB Connection Pooling)
