@@ -3,6 +3,10 @@
 ## Overview
 **ResQ** is an intelligent system designed to improve the response to natural disasters (especially earthquakes) by instantly and securely connecting affected individuals with emergency teams. The system transforms a smartphone into an effective rescue tool and provides educational content to enhance the ability of individuals and communities to confront disasters.
 
+## Architecture
+
+[![Architecture diagram of itshla/resq-backend](docs/architecture.png)](https://gitdiagram.com/itshla/resq-backend?utm_source=readme&utm_medium=picture)
+
 ## Key Features
 
 ### For Citizens
