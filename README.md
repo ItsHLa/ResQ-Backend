@@ -71,8 +71,8 @@ Uses the AES-GCM-SIV algorithm for encryption to encrypt sensitive data
 
 ## License
 
-The project are licensed under the **HLa Nissani Public License (HLNPL) v1.1**.  
+This project is licensed under the [PolyForm Strict License 1.0.0](./LICENSE).
 
-- See the full license in the [LICENSE](./LICENSE) file.  
-- Commercial use, sale, or distribution without explicit permission from **HLa Nissani** is strictly prohibited.  
-- All forks and derivative works must include this license and attribution to the original work.
+- Noncommercial use only.
+- No redistribution, modifications or derivative works.
+- For commercial use or any other permission, contact **HLa Nissani**.
